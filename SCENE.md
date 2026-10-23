@@ -35,6 +35,10 @@ bundle, and what remains — the toolset — is a vocabulary.
 6. **Attention is scarce.** The cycle gesture stamps `last_seen`; ambient
    visibility does not. If looking refreshed things, drift could never
    happen — touch is a write, and writes cost intent.
+7. **Constraint is the ergonomics.** Voice + Apple remote are the whole
+   input surface — not a supported subset, the grammar itself. Eight
+   buttons and a held mic force every feature to earn a physical gesture;
+   anything that can't be said or thumbed waits for its own law.
 
 ## The work order — priority points inward
 
@@ -109,6 +113,7 @@ Each spike names what it could falsify. They run cheapest-first.
 | S6 | **store↔kernel link** — kernel sweeps consume/produce `std/store` rows directly; `kernel.self` earns its impl | "the layout engine is physics" — if the link can't spell springs on store rows, the raft grid is a grid illusion. **Immediate term — commissionable (sub-agent / herdr tab)** |
 | S7 | **parallax backdrop** — port CORDIAL's picture+depth `u_mix` crossfade to Metal; `visual-identity.json` is the manifest | "full-surface context feedback" — if the crossfade doesn't read as allegiance-change, the identity wrapper is decoration |
 | S8 | **remote HID** — pair the A2854, sniff `IOHIDManager`; map real key events | "the grammar has a body" — until the buttons emit, the remote is a drawing |
+| S9 | **activity channel** — bridge provenance (`holds.log` verb stream) feeds ephemeral controls on a decay clock; tool-calls flash as cards that drift and die faster than custody | "activity reads as presence" — if flashes read as noise rather than work, the channel dies |
 
 ## What it says no to
 
@@ -136,6 +141,12 @@ Each spike names what it could falsify. They run cheapest-first.
   derived prompt/grammar/enforcement.
 - `koru-libs` COMPONENT_CHALLENGE catalog — kind-registered handler
   precedent in miniature (Charm widget ports).
+- `6digit-cordial` — the reference implementation: session-hub spring
+  constellation, per-project parallax backdrop, notification jump, voice
+  strip all proven in production (mained over ACP; harness-agnostic —
+  Devin CLI felt identical). Every pattern here is re-derived on native
+  primitives, never ported 1:1: springs → kernel link, crossfade →
+  parallax shader, channels → bridge provenance stream.
 
 ## Tending log
 
@@ -149,3 +160,7 @@ Each spike names what it could falsify. They run cheapest-first.
   landed: mux-for-contexts, not programs. Dictated: work order (priority
   inward), remote grammar, project-wrapped rafts, one-sea recentering,
   mute = attention-toggle. S6 store↔kernel marked immediate, commissionable.
+- 2026-10-23 · **constraint law + reference impl** — law 7 (voice+remote
+  is the grammar, not a subset); CORDIAL named reference implementation;
+  S9 activity channel joins the table. omni identity landed: 🦪, #E8CFA0,
+  silk-rendered background.
