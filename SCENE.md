@@ -114,6 +114,7 @@ Each spike names what it could falsify. They run cheapest-first.
 | S7 | **parallax backdrop** — port CORDIAL's picture+depth `u_mix` crossfade to Metal; `visual-identity.json` is the manifest | "full-surface context feedback" — if the crossfade doesn't read as allegiance-change, the identity wrapper is decoration |
 | S8 | **remote HID** — pair the A2854, sniff `IOHIDManager`; map real key events | "the grammar has a body" — until the buttons emit, the remote is a drawing |
 | S9 | **activity channel** — bridge provenance (`holds.log` verb stream) feeds ephemeral controls on a decay clock; tool-calls flash as cards that drift and die faster than custody | "activity reads as presence" — if flashes read as noise rather than work, the channel dies |
+| S10 | **wire ingress socket** — a Unix/TCP line-protocol carrying the same wire strings into `std/bridge:run`; a second occupant joins the plane without pretending to be a keyboard | "agents are co-resident by construction" — if a socket dispatch is distinguishable from a typed one anywhere downstream, the abstraction leaked |
 
 ## What it says no to
 
