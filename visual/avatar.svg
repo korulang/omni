@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="nacre" cx="42%" cy="38%" r="65%">
+      <stop offset="0%" stop-color="#FBF5E6"/>
+      <stop offset="45%" stop-color="#EEDFBF"/>
+      <stop offset="78%" stop-color="#D9BE92"/>
+      <stop offset="100%" stop-color="#B89468"/>
+    </radialGradient>
+    <linearGradient id="fringe" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#B8E6D9"/>
+      <stop offset="35%" stop-color="#F2D8E8"/>
+      <stop offset="70%" stop-color="#E8CFA0"/>
+      <stop offset="100%" stop-color="#C9B8F0"/>
+    </linearGradient>
+    <radialGradient id="sheen" cx="35%" cy="28%" r="40%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="field" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1E1810"/>
+      <stop offset="100%" stop-color="#14110B"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#field)"/>
+  <circle cx="256" cy="256" r="172" fill="none" stroke="url(#fringe)" stroke-width="16"/>
+  <circle cx="256" cy="256" r="154" fill="url(#nacre)"/>
+  <ellipse cx="212" cy="202" rx="80" ry="58" fill="url(#sheen)"/>
+  <path d="M 156 288 Q 256 318 356 280" stroke="#B89468" stroke-width="3" fill="none" opacity="0.35"/>
+  <path d="M 162 310 Q 256 340 350 302" stroke="#B89468" stroke-width="2.5" fill="none" opacity="0.22"/>
+</svg>

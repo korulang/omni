@@ -36,12 +36,55 @@ bundle, and what remains — the toolset — is a vocabulary.
    visibility does not. If looking refreshed things, drift could never
    happen — touch is a write, and writes cost intent.
 
+## The work order — priority points inward
+
+Every surface's first job is to make the layer beneath it better. OMNI is
+a driver for the oshun component library and its spines; oshun is a driver
+for the koru toolchain; omni is also a driver for kopium. The asks must be
+minimal — omni doesn't want "a layout engine," it needs `kernel.self`, a
+store↔kernel link, a spring component. If an outer layer asks for a
+capability the inner layer doesn't actually have to grow for, the arrow
+is broken: a wishlist, not a driver.
+
+## The input grammar — the remote IS the interaction model
+
+A Siri remote is the whole grammar: ~8 controls, which forces every
+semantic to be physical.
+
+| control | semantic |
+|---------|----------|
+| d-pad | gaze — move focus; stamps `last_seen` only, never shared truth |
+| click | select — toggle mark on a card; multi-select falls out for free |
+| play/pause | engage — descend into the focused thing's process (document mode on a card, supervisor on a raft) |
+| back | ascend — tools → card → raft → field |
+| volume | axis-rocker — tool category inside deep mode; depth on the plane |
+| TV | the mux — list live rafts in their own materials, plus a `+` to spawn |
+| hold-mic | voice — arms the commander strip; transcript lands as pre-Enter text with spoken edit-intents ("scratch that") |
+| mute | attention-toggle — "last channel": jump to the notifying raft, press again to return |
+
+Two scope rules: **stateless verbs fire in place, stateful tools need the
+descent**; and **a mixed-kind selection shows only the intersection** of
+verbs — union would advertise tools that can't act on half the set.
+
+## Rafts wear projects
+
+A resource bridge is bound to a project and wears its
+`visual-identity.json` — palette accent, glyph, `background` image + depth
++ parallax (the CORDIAL ParallaxBackground shape: two texture pairs, one
+`u_mix` crossfade, autonomous breathing drift), a sound note. The mux list
+renders each raft in its own material; focus crossing a raft boundary
+crossfades the whole sea — context-switching as an atmospheric event. A
+project with an identity but no live bridge renders **spectral** in the
+mux — law 2 at bridge scale; reviving re-mints the raft.
+
 ## The layer map
 
 ```
 renderer      Metal via objc_msgSend (proven: koru-libs/metal); |variant
               backend arms when Vulkan/SPIR-V come
-scene graph   nodes = handles; fragment type chosen by kind
+scene graph   nodes = handles; fragment type chosen by kind — one sea,
+              many rafts on a virtual grid; focus springs the camera to
+              recenter the world, never a highlight in place
 text          SDF atlas (3D-crisp by construction); CoreText shaping is
               the macOS cheat until shaping earns its own organ
 kind registry ui/<kind> register blocks — verbs + scene fragment derived
@@ -62,6 +105,10 @@ Each spike names what it could falsify. They run cheapest-first.
 | S2 | **tilt reveal** — pixel-ortho chrome that tilts 30° on a held key | "2D-in-3D reads as one medium" — if the tilt reads as a gimmick and not a revelation, the ortho/3D unified scene is suspect |
 | S3 | **agent verbs land in scene** — `headless/session.k` canned model drives a pool; opens/appends materialize as objects | "co-presence is legible" — if you can't tell the agent acted by looking, telepresence failed |
 | S4 | **first `ui/folder`** — a real register block whose verbs carry a scene fragment | "derived surfaces can carry real tooling" — the derived-never-authored claim at chrome scale |
+| S5 | **commander** — wire grammar typed at a `>` strip runs `std/bridge:run`; mint→tile verified (S1–S3 receipts rode this spike) | "the bridge is the surface" — falsified nothing yet; residue/unhandled/partial arms all reachable |
+| S6 | **store↔kernel link** — kernel sweeps consume/produce `std/store` rows directly; `kernel.self` earns its impl | "the layout engine is physics" — if the link can't spell springs on store rows, the raft grid is a grid illusion. **Immediate term — commissionable (sub-agent / herdr tab)** |
+| S7 | **parallax backdrop** — port CORDIAL's picture+depth `u_mix` crossfade to Metal; `visual-identity.json` is the manifest | "full-surface context feedback" — if the crossfade doesn't read as allegiance-change, the identity wrapper is decoration |
+| S8 | **remote HID** — pair the A2854, sniff `IOHIDManager`; map real key events | "the grammar has a body" — until the buttons emit, the remote is a drawing |
 
 ## What it says no to
 
@@ -97,3 +144,8 @@ Each spike names what it could falsify. They run cheapest-first.
   mechanics → agentic reframe (app = operator+toolset bundle; agents
   unbundled the operator). Lars ruled: capture thin, spike second; S1 in
   koru-libs/metal.
+- 2026-10-23 · **input grammar + inward order** — commander live (typed
+  `file-open` mints custody, aspect-true cards); Siri-remote epiphany
+  landed: mux-for-contexts, not programs. Dictated: work order (priority
+  inward), remote grammar, project-wrapped rafts, one-sea recentering,
+  mute = attention-toggle. S6 store↔kernel marked immediate, commissionable.
