@@ -1,0 +1,25 @@
+// rive_card — .riv leaf on the gallery_live metal surface.
+// Same contract as canvas/tests/components/rive_card.kz: owns the Riv
+// handle, host places x/y/w/h, ops replay through probe:step into the
+// caller's frame. Display-only — no input routing, no data binding.
+~import libs/canvas
+~import kr/rive
+~import probe
+
+~pub tor rive-card {
+    f: *libs/canvas:Frame<frame>,
+    path: string,
+    ab: i64,
+    fr: i64,
+    x: f64, y: f64, w: f64, h: f64,
+}
+~rive-card =
+    |> libs/canvas:transform.push(f, a: w / 500.0, b: 0.0, c: 0.0, d: h / 500.0, e: x, g: y)
+    |> kr/rive:open(path)
+    | loaded r
+        |> kr/rive:ops(r, ab, frame: fr)
+            ! op o |> probe:step(o, f)
+            | done _ |> kr/rive:free(r) |> libs/canvas:transform.pop(f)
+    | failed _
+        |> libs/canvas:draw.rect(f, x, y, w, h, r: 0.4, g: 0.2, b: 0.2, a: 0.5)
+        |> libs/canvas:transform.pop(f)

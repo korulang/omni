@@ -1,0 +1,69 @@
+// lantern_card — the block-out card as a reusable tor.
+//
+// Block-out debt, deliberate (see VISUAL_LANGUAGE.md): geometry is fixed at
+// 500x520, the wash stands in for a gradient, the bloom stands in for an
+// emissive layer. `t` is the sun phase, 0 = just under the water.
+//
+// TODO(graduate): take x/y/w/h, take a palette, hit-test its own rect the
+// way `button` does, then move to oshun/components/lantern_card.kz.
+//
+~import libs/canvas
+
+// One card: label row, hero, caption, and the horizon landscape.
+// `t` is the sun's phase, 0 = just under the water, 1 = risen.
+~pub tor lantern-card {
+    f: *libs/canvas:Frame<frame>,
+    t: f64,
+}
+
+~lantern-card = libs/canvas:draw.roundrect(f, x: 350.0, y: 110.0, w: 500.0, h: 520.0, radius: 26.0, r: 0.063, g: 0.055, b: 0.043, a: 1.0)
+    // interior wash — light entering from the top edge, clipped so the falloff is a gradient
+    |> libs/canvas:draw.clip.push.round(f, x: 350.0, y: 110.0, w: 500.0, h: 520.0, radius: 26.0)
+        |> libs/canvas:draw.shadow(f, x: 300.0, y: 20.0, w: 600.0, h: 240.0, radius: 90.0, blur: 150.0, r: 0.93, g: 0.85, b: 0.68, a: 0.055)
+        |> libs/canvas:draw.clip.pop(f)
+    // rim, brightest along the top edge
+    |> libs/canvas:draw.panel(f, x: 350.0, y: 110.0, w: 500.0, h: 520.0, radius: 26.0, r: 0.09, g: 0.08, b: 0.06, a: 0.0, bw: 1.0, br: 0.68, bg: 0.59, bb: 0.44, ba: 0.30)
+    |> libs/canvas:draw.roundrect(f, x: 392.0, y: 110.0, w: 416.0, h: 1.0, radius: 0.5, r: 0.95, g: 0.89, b: 0.74, a: 0.40)
+    // label row
+    |> libs/canvas:draw.text(f, x: 384.0, y: 152.0, size: 13.0, r: 0.62, g: 0.57, b: 0.47, a: 0.95, text: "Wake up")
+    |> libs/canvas:draw.panel(f, x: 704.0, y: 145.0, w: 112.0, h: 25.0, radius: 12.5, r: 0.13, g: 0.11, b: 0.08, a: 0.85, bw: 1.0, br: 0.60, bg: 0.52, bb: 0.38, ba: 0.28)
+    |> libs/canvas:draw.text(f, x: 738.5, y: 152.0, size: 10.0, r: 0.88, g: 0.77, b: 0.58, a: 0.95, text: "SUNRISE")
+    // hero
+    |> libs/canvas:draw.text(f, x: 380.0, y: 196.0, size: 66.0, r: 0.97, g: 0.95, b: 0.90, a: 1.0, text: "06:40")
+    |> libs/canvas:draw.text(f, x: 384.0, y: 282.0, size: 12.0, r: 0.80, g: 0.74, b: 0.61, a: 0.90, text: "in 8 min - sunrise light on")
+    // landscape
+    |> libs/canvas:draw.clip.push.round(f, x: 350.0, y: 300.0, w: 500.0, h: 330.0, radius: 26.0)
+        |> libs/canvas:draw.roundrect(f, x: 600.0 - 40.0, y: 470.0 + 16.0 - t * 34.0 - 40.0, w: 80.0, h: 80.0, radius: 40.0, r: 0.96, g: 0.90, b: 0.76, a: 0.0300)
+        |> libs/canvas:draw.roundrect(f, x: 600.0 - 48.0, y: 470.0 + 16.0 - t * 34.0 - 48.0, w: 96.0, h: 96.0, radius: 48.0, r: 0.96, g: 0.90, b: 0.76, a: 0.0268)
+        |> libs/canvas:draw.roundrect(f, x: 600.0 - 56.0, y: 470.0 + 16.0 - t * 34.0 - 56.0, w: 112.0, h: 112.0, radius: 56.0, r: 0.96, g: 0.90, b: 0.76, a: 0.0237)
+        |> libs/canvas:draw.roundrect(f, x: 600.0 - 64.0, y: 470.0 + 16.0 - t * 34.0 - 64.0, w: 128.0, h: 128.0, radius: 64.0, r: 0.96, g: 0.90, b: 0.76, a: 0.0208)
+        |> libs/canvas:draw.roundrect(f, x: 600.0 - 72.0, y: 470.0 + 16.0 - t * 34.0 - 72.0, w: 144.0, h: 144.0, radius: 72.0, r: 0.96, g: 0.90, b: 0.76, a: 0.0181)
+        |> libs/canvas:draw.roundrect(f, x: 600.0 - 80.0, y: 470.0 + 16.0 - t * 34.0 - 80.0, w: 160.0, h: 160.0, radius: 80.0, r: 0.96, g: 0.90, b: 0.76, a: 0.0156)
+        |> libs/canvas:draw.roundrect(f, x: 600.0 - 88.0, y: 470.0 + 16.0 - t * 34.0 - 88.0, w: 176.0, h: 176.0, radius: 88.0, r: 0.96, g: 0.90, b: 0.76, a: 0.0133)
+        |> libs/canvas:draw.roundrect(f, x: 600.0 - 96.0, y: 470.0 + 16.0 - t * 34.0 - 96.0, w: 192.0, h: 192.0, radius: 96.0, r: 0.96, g: 0.90, b: 0.76, a: 0.0112)
+        |> libs/canvas:draw.roundrect(f, x: 600.0 - 104.0, y: 470.0 + 16.0 - t * 34.0 - 104.0, w: 208.0, h: 208.0, radius: 104.0, r: 0.96, g: 0.90, b: 0.76, a: 0.0093)
+        |> libs/canvas:draw.roundrect(f, x: 600.0 - 112.0, y: 470.0 + 16.0 - t * 34.0 - 112.0, w: 224.0, h: 224.0, radius: 112.0, r: 0.96, g: 0.90, b: 0.76, a: 0.0075)
+        |> libs/canvas:draw.roundrect(f, x: 600.0 - 120.0, y: 470.0 + 16.0 - t * 34.0 - 120.0, w: 240.0, h: 240.0, radius: 120.0, r: 0.96, g: 0.90, b: 0.76, a: 0.0059)
+        |> libs/canvas:draw.roundrect(f, x: 600.0 - 128.0, y: 470.0 + 16.0 - t * 34.0 - 128.0, w: 256.0, h: 256.0, radius: 128.0, r: 0.96, g: 0.90, b: 0.76, a: 0.0045)
+        |> libs/canvas:draw.roundrect(f, x: 600.0 - 136.0, y: 470.0 + 16.0 - t * 34.0 - 136.0, w: 272.0, h: 272.0, radius: 136.0, r: 0.96, g: 0.90, b: 0.76, a: 0.0033)
+        |> libs/canvas:draw.roundrect(f, x: 600.0 - 144.0, y: 470.0 + 16.0 - t * 34.0 - 144.0, w: 288.0, h: 288.0, radius: 144.0, r: 0.96, g: 0.90, b: 0.76, a: 0.0023)
+        |> libs/canvas:draw.roundrect(f, x: 600.0 - 152.0, y: 470.0 + 16.0 - t * 34.0 - 152.0, w: 304.0, h: 304.0, radius: 152.0, r: 0.96, g: 0.90, b: 0.76, a: 0.0015)
+        |> libs/canvas:draw.roundrect(f, x: 600.0 - 160.0, y: 470.0 + 16.0 - t * 34.0 - 160.0, w: 320.0, h: 320.0, radius: 160.0, r: 0.96, g: 0.90, b: 0.76, a: 0.0008)
+        |> libs/canvas:draw.roundrect(f, x: 600.0 - 168.0, y: 470.0 + 16.0 - t * 34.0 - 168.0, w: 336.0, h: 336.0, radius: 168.0, r: 0.96, g: 0.90, b: 0.76, a: 0.0004)
+        |> libs/canvas:draw.roundrect(f, x: 600.0 - 176.0, y: 470.0 + 16.0 - t * 34.0 - 176.0, w: 352.0, h: 352.0, radius: 176.0, r: 0.96, g: 0.90, b: 0.76, a: 0.0001)
+        // water occludes the disc's lower half — the sun is IN the water
+        // the sun
+        |> libs/canvas:draw.roundrect(f, x: 600.0 - 30.0 - t * 6.0, y: 470.0 + 16.0 - t * 34.0 - 30.0 - t * 6.0, w: 60.0 + t * 12.0, h: 60.0 + t * 12.0, radius: 30.0 + t * 6.0, r: 0.99, g: 0.96, b: 0.88, a: 0.95)
+        |> libs/canvas:draw.roundrect(f, x: 350.0, y: 470.0, w: 500.0, h: 160.0, radius: 0.0, r: 0.042, g: 0.036, b: 0.028, a: 0.88)
+        |> libs/canvas:draw.roundrect(f, x: 384.0, y: 470.0, w: 432.0, h: 1.0, radius: 0.5, r: 0.62, g: 0.55, b: 0.42, a: 0.28)
+        |> libs/canvas:draw.roundrect(f, x: 600.0 - 82.0, y: 476.0, w: 152.0, h: 2.5, radius: 1.25, r: 0.95, g: 0.89, b: 0.74, a: 0.190 * t)
+        |> libs/canvas:draw.roundrect(f, x: 600.0 - 71.0, y: 484.0, w: 138.0, h: 2.5, radius: 1.25, r: 0.95, g: 0.89, b: 0.74, a: 0.172 * t)
+        |> libs/canvas:draw.roundrect(f, x: 600.0 - 69.0, y: 492.0, w: 124.0, h: 2.5, radius: 1.25, r: 0.95, g: 0.89, b: 0.74, a: 0.154 * t)
+        |> libs/canvas:draw.roundrect(f, x: 600.0 - 58.0, y: 500.0, w: 110.0, h: 2.5, radius: 1.25, r: 0.95, g: 0.89, b: 0.74, a: 0.136 * t)
+        |> libs/canvas:draw.roundrect(f, x: 600.0 - 54.0, y: 508.0, w: 96.0, h: 2.5, radius: 1.25, r: 0.95, g: 0.89, b: 0.74, a: 0.118 * t)
+        |> libs/canvas:draw.roundrect(f, x: 600.0 - 43.0, y: 516.0, w: 82.0, h: 2.5, radius: 1.25, r: 0.95, g: 0.89, b: 0.74, a: 0.100 * t)
+        |> libs/canvas:draw.roundrect(f, x: 600.0 - 39.0, y: 524.0, w: 68.0, h: 2.5, radius: 1.25, r: 0.95, g: 0.89, b: 0.74, a: 0.082 * t)
+        |> libs/canvas:draw.roundrect(f, x: 600.0 - 30.0, y: 532.0, w: 54.0, h: 2.5, radius: 1.25, r: 0.95, g: 0.89, b: 0.74, a: 0.064 * t)
+        |> libs/canvas:draw.roundrect(f, x: 600.0 - 24.0, y: 540.0, w: 40.0, h: 2.5, radius: 1.25, r: 0.95, g: 0.89, b: 0.74, a: 0.046 * t)
+        |> libs/canvas:draw.clip.pop(f)
+    |> libs/canvas:draw.text(f, x: 384.0, y: 588.0, size: 11.0, r: 0.74, g: 0.69, b: 0.57, a: 0.85, text: "dawn 07:12 - lights on 07:18")

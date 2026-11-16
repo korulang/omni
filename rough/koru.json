@@ -1,0 +1,15 @@
+{
+  "name": "omni-rough",
+  "koru": {
+    "entry": "lantern.k"
+  },
+  "paths": {
+    "std": "../../koru/koru_std",
+    "libs": "../../oshun",
+    "koru": "../../koru-libs",
+    "oshun": "../../oshun",
+    "app": ".",
+    "kr": "../../koru-rive",
+    "probe": "../../oshun/canvas/tests/riveprobe"
+  }
+}
