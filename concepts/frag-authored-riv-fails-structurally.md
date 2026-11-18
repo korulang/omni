@@ -23,6 +23,21 @@ while the fold/timeline model is *not exercised* by any of it and therefore is
 neither confirmed nor contradicted. Any plan that puts the timeline first is
 paying for a model before it has tested whether the content even arrives.
 
+**Resolved since first written (2026-11-18, same day).** The class is real and
+one member of it is fixed: ancestor opacity was never propagated, so hidden
+subtrees were drawn (car_widgets TIRE PRESSURE: 254 drawables against the
+reference's 68, red palette against its green). With that, nested-instance
+expansion, and gradient paint colour fixed, car_widgets sits at 628 drawables
+against 612 and the smallest authored file is op-identical. The remaining
+classes are named in `oracle/AUTHORED_PARITY.md`, not mysterious.
+
+A second, sharper lesson came from the fix: five rounds of predicate-sweeping
+produced a confident wrong answer — "the drawn set is the paints whose colour
+is keyframed" reproduced 54 of the reference's 53 fills — and what killed it
+was testing it against the artboards that already matched. A correlation that
+reproduces one file's number is not a rule until it survives the files that
+already work.
+
 **Evidence.** `oracle/authored_parity.py` (koru-rive) and
 `oracle/AUTHORED_PARITY.md` — the smallest authored file is op-identical to the
 reference; the per-artboard table attributes each remaining delta to a named

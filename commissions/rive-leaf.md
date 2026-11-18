@@ -111,7 +111,9 @@ attributes a delta to a specific artboard.
 
 The headline: **the 0/30 verdicts were never about the timeline model.** The
 first authored file is now op-identical against the reference with zero
-inputs and no state machine driving:
+inputs and no state machine driving, and car_widgets went from 72 to 628
+drawables against the reference's 612 once three decoder bugs were fixed
+(ancestor-opacity culling, nested-artboard expansion, gradient paint colour):
 
 | file | ref draws | ours | first layer |
 |---|---:|---:|---|
@@ -120,6 +122,14 @@ inputs and no state machine driving:
 | car_widgets_v01 (Main) | 612 | 809 | drawable-count (over) |
 | jellyfish_test | 2 | 1 | mesh file (243 mesh verts, 121 tendons) |
 | inventory_demo_test_v2 | — | — | `oracle/dump` crashes in rive-cpp's asset importer |
+
+The cull was the expensive one: `WorldTransformComponent.opacity` multiplies
+down the transform tree, and we only read it on the Shape — so an entire
+hidden branch of TIRE PRESSURE (Node `opacity = 0.000`) was being drawn, which
+is also why our palette was red where the reference's is green. Five rounds of
+predicate-sweeping produced a confident wrong answer ("the drawn set is the
+keyframed paints") that the already-green artboards falsified; the lesson is
+recorded in `oracle/AUTHORED_PARITY.md`.
 
 Landed while finding that: nested-artboard instances (92/451/452) are now
 expanded recursively — their whole subtree had been invisible — and
