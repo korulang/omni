@@ -1,0 +1,42 @@
+---
+type: belief
+id: frag-authored-riv-fails-structurally
+provenance: session 2026-11-18 (Lars + Leo) — koru-rive authored-file parity probe
+ts: 2026-11-18
+tags: [koru-rive, rive, parity, oracle, authored-content, structural]
+---
+
+# Authored .riv failures are structural, not timeline-shaped
+
+**Belief.** Every authored demo scoring `0/30` in the corpus sweep was read as
+evidence that the binding/timeline plane was missing — that the leaf could not
+consume authored content until values, inputs, and time were modelled. That
+reading is wrong. The failures are structural and are reachable with **zero
+inputs, zero state-machine drive, and zero time**: drawable traversal loses
+subtrees, nested artboard instances were never expanded, one fill-rule constant
+was mapped to the wrong enum member, and absent paint properties were read as
+transparent.
+
+**Why it matters.** It reorders the work. A static, zero-input ops comparison
+against authored files is a legitimate first gate and costs almost nothing,
+while the fold/timeline model is *not exercised* by any of it and therefore is
+neither confirmed nor contradicted. Any plan that puts the timeline first is
+paying for a model before it has tested whether the content even arrives.
+
+**Evidence.** `oracle/authored_parity.py` (koru-rive) and
+`oracle/AUTHORED_PARITY.md` — the smallest authored file is op-identical to the
+reference; the per-artboard table attributes each remaining delta to a named
+class. Do not restate the numbers here; they move with the decoder.
+
+**Still open, and each is a named class rather than a mystery:** the
+`ForegroundLayoutDrawable`(513) tier is blocked on layout solving; car_widgets'
+TIRE PRESSURE is culled 3.7:1 by a rule that is structural and frame-invariant
+and is not paint visibility, opacity 0, or animation; car_widgets' clips are
+feather path-effects (`shape_paint.cpp` inner-path insets), not `ClippingShape`;
+jellyfish is a mesh file and belongs to the mesh worklist.
+
+**Inverse lesson.** The first harness compared vocabularies, not behaviour —
+`save`/`restore` counts against a stream that has no renderer-state save, and
+point counts against a format that prints bare close markers. Two of the three
+"findings" it produced were its own bugs. An instrument's first duty is to be
+wrong in a way you can see.

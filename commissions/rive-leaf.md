@@ -28,12 +28,13 @@ named gap, not a work item, unless a chosen artifact demands it.
 
 - `~/src/koru-rive` — the runtime. `rive/index.kz` (~6k lines)
   decodes .riv → typed object graph; eval emits `kr/rive:ops` OpRec
-  streams replayed through canvas verbs. Oracle state: 32 PASS /
-  1 FAIL pixel gates (`oracle/gates.json`, `run_gates.py`,
-  `pixel_oracle.py`); provenance sidecars classify every ours asset
+  streams replayed through canvas verbs. Oracle state, corrected
+  2026-11-18 from `oracle/gates.json` itself: **26 PASS / 6 LIMIT /
+  1 NOTE** (`cin iba lwti deam hff dcpo` are LIMIT; `mesh` is the NOTE)
+  — the file has no FAIL category at all, so "32 PASS / 1 FAIL" was
+  wrong in both terms. Provenance sidecars classify every ours asset
   fresh/stale/unprovenanced (3 fresh / 30 stale at last run — most
-  renders predate the newest canvas source); `mesh` is the sole
-  FAIL, renderer-lane worklist.
+  renders predate the newest canvas source).
 - Public verb surface (audited `rive/index.kz` `~pub tor` decls):
   `open{path}`, `free`, `vm.bind{r,vm:i64,inst:i64}`, `vmdump`,
   `smdump`, `bindump`, `inspect`, `paths`, `transforms`, `pathops`,
@@ -43,8 +44,15 @@ named gap, not a work item, unless a chosen artifact demands it.
 - MISSING for leaf consumption — eval internals exist, export don't
   invent: `smInputBoolAt`/`smInputEventFrame`/`ensureSmInputs` are
   internal; no `vm.set`/`vm.get` by property path; no `input.fire`;
-  no VM instance materialization from external data.
-- Corpus: 433 `.riv` in `rive-cpp/tests/unit_tests/assets/`
+  no VM instance materialization from external data. Two corrections
+  (2026-11-18): `vm.bind` is a **stub** — it sets three globals and
+  discards `r`, so listing it as part of the surface overstated it;
+  and SM inputs come from a process-wide `RIVE_INPUTS` env var read
+  once, so the module currently assumes **one file per process**.
+  There is also **no pointer support at all**, which authored content
+  needs (see the reference scenario below).
+- Corpus: **514** `.riv` in `rive-cpp/tests/unit_tests/assets/`
+  (`find -name '*.riv' | wc -l`, 2026-11-18; the 433 figure was stale)
   (vendored, untracked). `oracle/CORPUS_SWEEP.txt` (391 fixtures,
   Tier-1 signature compare, 2026-11-16): 67 full-pass / 27 partial /
   297 fail — and EVERY real authored demo file scores 0/30
@@ -91,6 +99,47 @@ named gap, not a work item, unless a chosen artifact demands it.
 - `~/src/koru-rive-vm` — STALE sibling checkout of koru-rive (behind
   master, uncommitted pair images). Do not duplicate work there;
   disposition is an open question below.
+
+## What the first probe found (2026-11-18, same day)
+
+A parity harness now exists — `oracle/authored_parity.py` in koru-rive. It
+resolves the artboard by NAME (never by ordinal: a wrong `ab` index emits a
+plausible degenerate stream instead of erroring), runs `oracle/dump` and our
+`opsdump` on the same file, digests both to drawables/paint/fill-rule/clips/
+per-drawable bbox, and names the first divergent layer. `--all-artboards`
+attributes a delta to a specific artboard.
+
+The headline: **the 0/30 verdicts were never about the timeline model.** The
+first authored file is now op-identical against the reference with zero
+inputs and no state machine driving:
+
+| file | ref draws | ours | first layer |
+|---|---:|---:|---|
+| joystick_databound_keyframe_test | 2 | 2 | **op-identical** |
+| data_viz_demo (Main) | 199 | 170 | drawable-count |
+| car_widgets_v01 (Main) | 612 | 809 | drawable-count (over) |
+| jellyfish_test | 2 | 1 | mesh file (243 mesh verts, 121 tendons) |
+| inventory_demo_test_v2 | — | — | `oracle/dump` crashes in rive-cpp's asset importer |
+
+Landed while finding that: nested-artboard instances (92/451/452) are now
+expanded recursively — their whole subtree had been invisible — and
+`artboardId`(197) is an **index into the file's artboard list**
+(`File::artboard(size_t)`), not a ViewModel id; matching it against
+`Artboard.viewModelId`(583) expanded wrong subtrees by coincidence.
+`FillRule` is `0=nonZero 1=evenOdd 2=clockwise`, and we had been mapping
+clockwise to even-odd.
+
+Remaining, named: `ForegroundLayoutDrawable`(513) is blocked on layout
+solving (props=1, paint derived from layout); car_widgets' TIRE PRESSURE
+draws 254 where the reference draws 68 — structural, frame-invariant, and
+not explained by paint visibility, opacity 0, or animation; `car_widgets`'
+clips are **feathers** (`shape_paint.cpp`'s inner-path insets — 452 Feather
+objects, zero `ClippingShape`s); jellyfish is mesh.
+
+Consequence for L0/L1: a **static, zero-input ops comparison against authored
+files** is the first real gate, and it is cheap. The fold/timeline model
+(R3/R4 of the contract) is not exercised by any of this — neither confirmed
+nor contradicted.
 
 ## The binding model (decided in session, 2026-11-18)
 
