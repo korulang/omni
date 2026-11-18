@@ -123,9 +123,22 @@ drawables against the reference's 612 once three decoder bugs were fixed
 | jellyfish_test | 2 | 1 | mesh file (243 mesh verts, 121 tendons) |
 | inventory_demo_test_v2 | — | — | `oracle/dump` crashes in rive-cpp's asset importer |
 
-Update 2026-11-18 (latest): car_widgets 628 vs 612 draws, TIRE PRESSURE 73 vs
-68, COMPASS 417 vs 413, G_Meter 66 vs 69; data_viz Main 196 vs 199 with four of
-its eight artboards matching on count exactly; joystick still op-identical. The
+Update 2026-11-18 (latest): joystick op-identical; car_widgets 628 vs 612 draws,
+TIRE PRESSURE 73 vs 68, COMPASS 417 vs 413, G_Meter 66 vs 69; data_viz Main 196
+vs 199, HorizontalBars 34 vs 40, with four of its eight artboards matching on
+count exactly. The remaining work is now four named projects rather than unknown
+gaps, and each has a measured reason:
+
+| remaining class | evidence | needs |
+|---|---|---|
+| **layout placement** | FLD rects are ~20px right and ~118px up of the reference (uniform); box sizes are stored, positions are solved | a Yoga-compatible layout pass — the largest item |
+| **draw ordering** | ColorGuide has **38/38 identical drawables** by (transform, colour, style) and a different order; stream, reversed, DFS and row-major orders all fail | a stable drawable id in the reference stream — rive-cpp exposes none on components |
+| **feather clips** | 7 clips in car_widgets, 38 in data_viz, zero `ClippingShape`s; rive draws the feather's inner path | a path-offset (feather) port |
+| **mesh** | jellyfish draws 1 of 2 / 0 of 1 | the mesh lane worklist |
+
+Two smaller ones: per-run text (reference text counts differ between artboards
+with identical run structure, so it needs the same drawable id), and G_Meter −3
+(keyframe groups match by derived slot because the file carries no object ids). The
 instruments now include a committed per-artboard baseline with drift reporting
 (`oracle/parity_baseline.json`) and a per-drawable identity trace
 (`RIVE_TRACE_DRAW`), which is how each remaining delta gets attributed to object

@@ -50,6 +50,21 @@ and is not paint visibility, opacity 0, or animation; car_widgets' clips are
 feather path-effects (`shape_paint.cpp` inner-path insets), not `ClippingShape`;
 jellyfish is a mesh file and belongs to the mesh worklist.
 
+**What the remaining failure is made of (2026-11-18, later).** The residual is
+not a list of unexplained counts. It resolves into four projects with distinct
+causes: layout placement (ForegroundLayoutDrawable rects are uniformly offset
+because their positions are solved, not stored), draw ordering (ColorGuide has
+38/38 identical drawables in a different order), feather clips (rive draws the
+feather's inner path; we draw neither), and mesh. Two of them — ordering and the
+G_Meter minus-three — share a single blocker: the reference stream carries no
+stable drawable id, and this rive-cpp exposes none on components, so both the
+ordering rule and keyframe-group identity are inferred from proxies. Two
+smaller ones (per-run text, G_Meter) sit behind the same blocker.
+
+The lesson worth keeping: a count delta is a *symptom*. Four of them collapsed
+into one missing instrument, and the instrument turned out to be unavailable
+without touching the vendored runtime.
+
 **Inverse lesson.** The first harness compared vocabularies, not behaviour —
 `save`/`restore` counts against a stream that has no renderer-state save, and
 point counts against a format that prints bare close markers. Two of the three
