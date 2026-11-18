@@ -123,6 +123,14 @@ drawables against the reference's 612 once three decoder bugs were fixed
 | jellyfish_test | 2 | 1 | mesh file (243 mesh verts, 121 tendons) |
 | inventory_demo_test_v2 | — | — | `oracle/dump` crashes in rive-cpp's asset importer |
 
+Update 2026-11-18 (latest): car_widgets 628 vs 612 draws, TIRE PRESSURE 73 vs
+68, COMPASS 417 vs 413, G_Meter 66 vs 69; data_viz Main 196 vs 199 with four of
+its eight artboards matching on count exactly; joystick still op-identical. The
+instruments now include a committed per-artboard baseline with drift reporting
+(`oracle/parity_baseline.json`) and a per-drawable identity trace
+(`RIVE_TRACE_DRAW`), which is how each remaining delta gets attributed to object
+ids rather than arithmetic.
+
 The cull was the expensive one: `WorldTransformComponent.opacity` multiplies
 down the transform tree, and we only read it on the Shape — so an entire
 hidden branch of TIRE PRESSURE (Node `opacity = 0.000`) was being drawn, which
