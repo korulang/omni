@@ -137,6 +137,7 @@ falsifier beside it.
 | constraints (`TransformConstraint` → target) | **not implemented** | targets resolve, the target's layout position does not |
 | mesh | **not implemented** | jellyfish draws 0–1 of 1–2 |
 | draw order | **differs** | ColorGuide's 38 drawables are identical, ordered differently; identity in the reference stream is unavailable until the oracle's build is reproducible |
+| data-bound component lists (rows, follow-path placement, list SMs) | **verified against the goldens** | our draw counts equal the golden renders exactly (`component_list_1` 17, `component_list_follow_path` 29) while the recording dumper — which binds no data — reports 1 and 3. The dumper, not the decoder, is the outlier here, so this row must be judged on goldens, never on `oracle/dump` |
 
 **Consequence for the binding plane:** a leaf that must place children, honour
 constraints, or feather strokes is not yet a leaf. Read the column, not the demo:

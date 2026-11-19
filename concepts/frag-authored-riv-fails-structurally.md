@@ -74,6 +74,17 @@ So readiness is a *matrix*, and every cell needs the falsifier that would
 disprove it. A leaf that places children is not yet a leaf even though its paints
 are exact.
 
+**The reference can be the weaker side (2026-11-18, later still).** The whole
+method rests on the recording dumper being the truth about rive. For data-bound
+content it is not: it binds no data, so a component list resolves to zero rows there
+while rive's real renderer draws them. Measured on the same asset, the dumper
+reports 1 draw where the golden has 17, and 3 where the golden has 29 — and our
+output matches the goldens exactly, not the dumper. So "the reference draws nothing"
+was a property of the instrument for six rounds of investigation. Any capability
+claim about data-bound content must name which reference judged it; a parity harness
+that silently prefers the weaker one manufactures divergences instead of finding
+them.
+
 **Inverse lesson.** The first harness compared vocabularies, not behaviour —
 `save`/`restore` counts against a stream that has no renderer-state save, and
 point counts against a format that prints bare close markers. Two of the three
