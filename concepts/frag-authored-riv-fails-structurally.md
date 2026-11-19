@@ -85,6 +85,15 @@ claim about data-bound content must name which reference judged it; a parity har
 that silently prefers the weaker one manufactures divergences instead of finding
 them.
 
+**The status document inherited the weak reference (2026-11-19).** The commission's
+four-project summary was written against `oracle/dump`, so the list and row work
+looked unimplemented there while the goldens show our output matching them exactly.
+A belief about which reference is authoritative is not enough on its own: every
+document that reports progress has to name the reference it was measured against, or
+it silently re-asserts the weak one. Three decoder facts fell out of correcting this
+— root artboards are not clipped, layout boxes were painted opaque black instead of
+their paint's colour, and rows need the list's follow-path constraint.
+
 **Inverse lesson.** The first harness compared vocabularies, not behaviour —
 `save`/`restore` counts against a stream that has no renderer-state save, and
 point counts against a format that prints bare close markers. Two of the three

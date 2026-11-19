@@ -138,7 +138,33 @@ gaps, and each has a measured reason:
 
 Two smaller ones: per-run text (reference text counts differ between artboards
 with identical run structure, so it needs the same drawable id), and G_Meter −3
-(keyframe groups match by derived slot because the file carries no object ids). The
+(keyframe groups match by derived slot because the file carries no object ids).
+
+Update 2026-11-19 (later): three corrections that change how the above should be
+read.
+
+- **The recording dumper is not always the reference.** It binds no data, so
+  data-bound component lists resolve to zero rows there: for `component_list_1`
+  the golden has **17** draws where the dumper reports **1**, and for
+  `component_list_follow_path` **29** where it reports **3**. Our output matches the
+  goldens exactly, so the list "over-draw" chased for several rounds was an
+  instrument artifact. The harness now reports `ref-incomplete` for such files, and
+  `--golden` compares against the real render. Every capability claim about
+  data-bound content must say which reference judged it.
+- **Root artboards are not clipped.** The golden shows the background and then a
+  single layout clip, never an artboard-bounds clip; ours emitted one
+  unconditionally. Fixed (nested instances still clip), which moved
+  `component_list_1`'s first divergence from clip to text geometry.
+- **Layout boxes were painted opaque black.** `ForegroundLayoutDrawable` hard-coded
+  `0xFF000000`, so 28 of data_viz Main's draws were the wrong colour; taking the
+  paint's own colour cut the opaque-black extras from 28 to 4.
+
+The remaining data_viz colour divergence is alpha (`66ffffff` in the reference where
+we record `ffffffff`), which is a paint-selection question and separate from
+placement. The list row placement path also gained `ListFollowPathConstraint`
+evaluation, which puts rows on the reference's path positions.
+
+The
 instruments now include a committed per-artboard baseline with drift reporting
 (`oracle/parity_baseline.json`) and a per-drawable identity trace
 (`RIVE_TRACE_DRAW`), which is how each remaining delta gets attributed to object
