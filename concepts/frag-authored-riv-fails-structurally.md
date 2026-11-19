@@ -65,6 +65,15 @@ The lesson worth keeping: a count delta is a *symptom*. Four of them collapsed
 into one missing instrument, and the instrument turned out to be unavailable
 without touching the vendored runtime.
 
+**Capability is per layer, not per file (2026-11-18, later still).** The contract
+first stated parity as one property — per-step ops equality — which invites
+treating an asset as "parity or not". Measured, the same asset is parity on
+paths, fills, strokes, fill rules, nested expansion and colour/opacity animation,
+and not parity on layout placement, constraints, feathers, mesh or draw order.
+So readiness is a *matrix*, and every cell needs the falsifier that would
+disprove it. A leaf that places children is not yet a leaf even though its paints
+are exact.
+
 **Inverse lesson.** The first harness compared vocabularies, not behaviour —
 `save`/`restore` counts against a stream that has no renderer-state save, and
 point counts against a format that prints bare close markers. Two of the three
