@@ -94,11 +94,11 @@
 // beam-pulse — a bead plunging straight down a reality beam.
 ~pub tor beam-pulse {
     f: *libs/canvas:Frame<frame>,
-    x: f64, y0: f64, u: f64,
+    x: f64, y0: f64, y_end: f64, u: f64,
     r: f64, g: f64, b: f64, a: f64,
 }
 
-~beam-pulse = libs/canvas:draw.gradient.radial(f, x: x - 8.0, y: y0 + (812.0 - y0) * u - 8.0, w: 16.0, h: 16.0, radius: 8.0, cx: x, cy: y0 + (812.0 - y0) * u, cr: 8.0, r0: 0.99, g0: 0.96, b0: 0.88, a0: a, r1: r, g1: g, b1: b, a1: 0.0)
+~beam-pulse = libs/canvas:draw.gradient.radial(f, x: x - 8.0, y: y0 + (y_end - y0) * u - 8.0, w: 16.0, h: 16.0, radius: 8.0, cx: x, cy: y0 + (y_end - y0) * u, cr: 8.0, r0: 0.99, g0: 0.96, b0: 0.88, a0: a, r1: r, g1: g, b1: b, a1: 0.0)
 
 // cascade-node — the jewel-like Lantern orb: radial halo, optional
 // acoustic breathing rings, obsidian disc with an upper sheen, luminous

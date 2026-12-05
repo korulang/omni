@@ -24,7 +24,7 @@ std/store:new(world) {
 }
 
 std/store:new(anim) {
-    ph: 0.0[f64], descent: 0.0[f64], mic_a: 0.0[f64], du: -1.0[f64],
+    ph: 0.0[f64], descent: 0.0[f64], mic_a: 0.0[f64], du: -1.0[f64], vw: 1160.0[f64], vh: 810.0[f64], sw: 1160.0[f64], ox: 0.0[f64], sx: 1.0[f64], sy: 1.0[f64], ur: 1.0[f64], qgx: 345.0[f64], wgx: 845.0[f64], gy: 224.0[f64],
     crx: 580.0[f64], cry: 82.0[f64], crr: 38.0[f64],
     dnx: 965.0[f64], dny: 545.0[f64], dnr: 21.0[f64],
 }
@@ -78,11 +78,12 @@ std/store:insert(workers) { id: 0, sid: 0, slot: 0, pcnt: 3, name: "bezel-sdf", 
                                         | row _ |> std/store:insert(workers) { id: 11, sid: 11, slot: 3, pcnt: 4, name: "mint-verb", task: "custody mint", state: "ready", r0: 0.96, g0: 0.72, b0: 0.40, r1: 0.96, g1: 0.46, b1: 0.58, wx: 0.0, wy: 0.0, wr: 0.0, wa: 0.0, wfoc: 0.0, nw: 0.0, sw: 0.0 }
                                             | row _ |> _
 
-libs/canvas:window.open(width: 1160, height: 810, title: "omni — scions cascade")
+std/args:get(index: 1)
+    | arg a |> std/store:stored { world.snap: if (a == "snap") 1 else if (a == "snap-wide") 2 else 0 }
+    | out-of-bounds |> std/store:stored { world.snap: 0 }
+
+libs/canvas:window.open(width: if (world.snap == 2) 1920 else 1160, height: if (world.snap == 2) 1080 else 810, title: "omni — scions cascade")
 | win w |> libs/canvas:window.clear.color(win: w, r: 0.028, g: 0.026, b: 0.028)
-    |> std/args:get(index: 1)
-        | arg a |> std/store:stored { world.snap: if (a == "snap") 1 else 0 }
-        | out-of-bounds |> std/store:stored { world.snap: 0 }
     |> libs/canvas:font.load(win: w, path: "/Users/larsde/src/oshun/canvas/tests/assets/SF-Pro.ttf")
         | font ft |> std/store:stored { world.sf: ft }
         | err fe |> std/io:print.ln("sf font failed: {{ fe:s }}")
@@ -103,6 +104,9 @@ libs/canvas:window.open(width: 1160, height: 810, title: "omni — scions cascad
     |> libs/canvas:frames(win: w, count: null)
         ! frame f
             |> std/store:stored { world.frame: world.frame + 1 }
+            |> libs/canvas:window.size(win: w) : sz
+                |> std/store:stored { anim.vw: sz.w, anim.vh: sz.h, anim.sw: if (sz.w < sz.h * 1.65) sz.w else sz.h * 1.65, anim.ox: (sz.w - if (sz.w < sz.h * 1.65) sz.w else sz.h * 1.65) * 0.5, anim.sx: (if (sz.w < sz.h * 1.65) sz.w else sz.h * 1.65) / 1160.0, anim.sy: sz.h / 810.0 }
+                |> std/store:stored { anim.ur: @as(f64, if (1.0 + ((if (anim.sx < anim.sy) anim.sx else anim.sy) - 1.0) * 0.45 < 0.72) 0.72 else if (1.0 + ((if (anim.sx < anim.sy) anim.sx else anim.sy) - 1.0) * 0.45 > 1.55) 1.55 else 1.0 + ((if (anim.sx < anim.sy) anim.sx else anim.sy) - 1.0) * 0.45), anim.qgx: anim.ox + 345.0 * anim.sx, anim.wgx: anim.ox + 845.0 * anim.sx, anim.gy: 224.0 * anim.sy }
             |> std/store:stored { anim.ph: anim.ph + 0.016 }
             // ---- scripted snap pass ------------------------------------
             |> if (world.snap == 1 and world.frame == 50)
@@ -117,43 +121,43 @@ libs/canvas:window.open(width: 1160, height: 810, title: "omni — scions cascad
             |> libs/math:sin(x: anim.ph * 9.0) : msv
             |> std/store:stored { anim.mic_a: anim.mic_a + ((if (world.mic == 1) 0.55 + 0.45 * msv else 0.0) - anim.mic_a) * 0.18 }
             |> std/store:stored { anim.du: if (anim.du >= 0.0 and anim.du < 1.0) anim.du + 0.020 else if (anim.du >= 1.0) -1.0 else anim.du }
-            |> std/store:stored { anim.crx: 580.0 * (1.0 - anim.descent) + 84.0 * anim.descent, anim.cry: 82.0 * (1.0 - anim.descent) + 78.0 * anim.descent, anim.crr: (38.0 + 6.0 * @as(f64, if (world.level == 0) 1.0 else 0.0)) * (1.0 - anim.descent) + 15.0 * anim.descent }
+            |> std/store:stored { anim.crx: (anim.ox + 580.0 * anim.sx) * (1.0 - anim.descent) + 84.0 * anim.descent, anim.cry: (82.0 * anim.sy) * (1.0 - anim.descent) + 78.0 * anim.descent, anim.crr: ((38.0 + 6.0 * @as(f64, if (world.level == 0) 1.0 else 0.0)) * anim.ur) * (1.0 - anim.descent) + (15.0 * anim.ur) * anim.descent }
             |> std/store:query(scions)
                 ! query s when s.id == world.focus
                     |> std/store:stored { world.wn: s.nwork }
             |> std/store:query(scions)
                 ! query s
                     |> std/store:stored { s.foc: s.foc + (@as(f64, if (s.id == world.focus and world.level > 0) 1.0 else 0.0) - s.foc) * 0.15 }
-                    |> std/store:stored { s.dx: s.cx * (1.0 - anim.descent) + if (s.id == world.focus) 580.0 * anim.descent else 0.0, s.dy: s.cy * (1.0 - anim.descent) + if (s.id == world.focus) 130.0 * anim.descent else 0.0, s.drad: (@as(f64, if (s.gate == 1) 21.0 else 18.0) + 10.0 * s.foc * @as(f64, if (world.level == 1) 1.0 else 0.0)) * (1.0 - anim.descent) + if (s.id == world.focus) 36.0 * anim.descent else 0.0, s.dalpha: if (s.id == world.focus) 1.0 else 1.0 - anim.descent }
+                    |> std/store:stored { s.dx: (anim.ox + s.cx * anim.sx) * (1.0 - anim.descent) + if (s.id == world.focus) (anim.ox + 580.0 * anim.sx) * anim.descent else 0.0, s.dy: (s.cy * anim.sy) * (1.0 - anim.descent) + if (s.id == world.focus) (130.0 * anim.sy) * anim.descent else 0.0, s.drad: ((@as(f64, if (s.gate == 1) 21.0 else 18.0) + 10.0 * s.foc * @as(f64, if (world.level == 1) 1.0 else 0.0)) * anim.ur) * (1.0 - anim.descent) + if (s.id == world.focus) (36.0 * anim.ur) * anim.descent else 0.0, s.dalpha: if (s.id == world.focus) 1.0 else 1.0 - anim.descent }
             |> std/store:query(workers)
                 ! query k
                     |> std/store:stored { k.wfoc: k.wfoc + (@as(f64, if (world.level == 2 and k.slot == world.wfocus and (k.sid == world.focus or (world.focus < 9 and k.sid == 0))) 1.0 else 0.0) - k.wfoc) * 0.15 }
-                    |> std/store:stored { k.wx: if (k.sid == world.focus or (world.focus < 9 and k.sid == 0)) 580.0 + (@as(f64, @floatFromInt(k.slot)) - (@as(f64, @floatFromInt(k.pcnt)) - 1.0) * 0.5) * 200.0 * anim.descent else 0.0, k.wy: if (k.sid == world.focus or (world.focus < 9 and k.sid == 0)) 224.0 * (1.0 - anim.descent) + (435.0 + @as(f64, if (k.slot == 1) 40.0 else if (k.slot == 2) 10.0 else if (k.slot == 3) 50.0 else 0.0)) * anim.descent else 0.0 }
-                    |> std/store:stored { k.wr: if (k.sid == world.focus or (world.focus < 9 and k.sid == 0)) 14.0 * (1.0 - anim.descent) + (20.0 + 7.0 * k.wfoc) * anim.descent else 0.0, k.wa: if ((k.sid == world.focus or (world.focus < 9 and k.sid == 0)) and k.slot < world.wn) anim.descent * (0.55 + 0.45 * k.wfoc) else 0.0 }
+                    |> std/store:stored { k.wx: if (k.sid == world.focus or (world.focus < 9 and k.sid == 0)) anim.ox + 580.0 * anim.sx + (@as(f64, @floatFromInt(k.slot)) - (@as(f64, @floatFromInt(k.pcnt)) - 1.0) * 0.5) * 200.0 * anim.sx * anim.descent else 0.0, k.wy: if (k.sid == world.focus or (world.focus < 9 and k.sid == 0)) (130.0 * anim.sy + 36.0 * anim.ur + 58.0) * (1.0 - anim.descent) + (435.0 + @as(f64, if (k.slot == 1) 40.0 else if (k.slot == 2) 10.0 else if (k.slot == 3) 50.0 else 0.0)) * anim.sy * anim.descent else 0.0 }
+                    |> std/store:stored { k.wr: if (k.sid == world.focus or (world.focus < 9 and k.sid == 0)) (14.0 * anim.ur) * (1.0 - anim.descent) + ((20.0 + 7.0 * k.wfoc) * anim.ur) * anim.descent else 0.0, k.wa: if ((k.sid == world.focus or (world.focus < 9 and k.sid == 0)) and k.slot < world.wn) anim.descent * (0.55 + 0.45 * k.wfoc) else 0.0 }
             // ---- the velvet-obsidian sea ---------------------------------
-            |> libs/canvas:draw.gradient(f, x: 0.0, y: 0.0, w: 1160.0, h: 900.0, radius: 0.0, x0: 0.0, y0: 0.0, x1: 0.0, y1: 900.0, r0: 0.052, g0: 0.050, b0: 0.056, a0: 1.0, r1: 0.028, g1: 0.026, b1: 0.028, a1: 1.0)
-            |> libs/canvas:draw.gradient.radial(f, x: 310.0 - 360.0, y: 480.0 - 360.0, w: 720.0, h: 720.0, radius: 360.0, cx: 310.0, cy: 480.0, cr: 360.0, r0: 0.24, g0: 0.48, b0: 0.85, a0: 0.045, r1: 0.24, g1: 0.48, b1: 0.85, a1: 0.0)
-            |> libs/canvas:draw.gradient.radial(f, x: 860.0 - 360.0, y: 520.0 - 360.0, w: 720.0, h: 720.0, radius: 360.0, cx: 860.0, cy: 520.0, cr: 360.0, r0: 0.95, g0: 0.78, b0: 0.38, a0: 0.058, r1: 0.95, g1: 0.78, b1: 0.38, a1: 0.0)
+            |> libs/canvas:draw.gradient(f, x: 0.0, y: 0.0, w: anim.vw, h: anim.vh, radius: 0.0, x0: 0.0, y0: 0.0, x1: 0.0, y1: anim.vh, r0: 0.052, g0: 0.050, b0: 0.056, a0: 1.0, r1: 0.028, g1: 0.026, b1: 0.028, a1: 1.0)
+            |> libs/canvas:draw.gradient.radial(f, x: anim.ox + (310.0 - 360.0) * anim.sx, y: (480.0 - 360.0) * anim.sy, w: 720.0 * anim.sy, h: 720.0 * anim.sy, radius: 360.0 * anim.sy, cx: anim.ox + 310.0 * anim.sx, cy: 480.0 * anim.sy, cr: 360.0 * anim.sy, r0: 0.24, g0: 0.48, b0: 0.85, a0: 0.045, r1: 0.24, g1: 0.48, b1: 0.85, a1: 0.0)
+            |> libs/canvas:draw.gradient.radial(f, x: anim.ox + (860.0 - 360.0) * anim.sx, y: (520.0 - 360.0) * anim.sy, w: 720.0 * anim.sy, h: 720.0 * anim.sy, radius: 360.0 * anim.sy, cx: anim.ox + 860.0 * anim.sx, cy: 520.0 * anim.sy, cr: 360.0 * anim.sy, r0: 0.95, g0: 0.78, b0: 0.38, a0: 0.058, r1: 0.95, g1: 0.78, b1: 0.38, a1: 0.0)
             // ---- twin gate S-trunks ---------------------------------------
-            |> app/cascade_ui:s-trunk(f, x0: 580.0, y0: 168.0, x2: 345.0, y2: 226.0, w: @as(f64, if (world.level == 0) 2.0 else if (world.focus < 9) 2.6 else 1.6), r: 0.32, g: 0.58, b: 0.90, a: @as(f64, if (world.level == 0) 0.78 else if (world.focus < 9) 0.85 else 0.52) * (1.0 - anim.descent), hot: @as(f64, if (world.level == 0) 0.7 else if (world.focus < 9) 1.0 else 0.0))
-            |> app/cascade_ui:s-trunk(f, x0: 580.0, y0: 168.0, x2: 845.0, y2: 226.0, w: @as(f64, if (world.level == 0) 2.0 else if (world.focus >= 9) 2.6 else 1.6), r: 0.96, g: 0.78, b: 0.36, a: @as(f64, if (world.level == 0) 0.78 else if (world.focus >= 9) 0.85 else 0.52) * (1.0 - anim.descent), hot: @as(f64, if (world.level == 0) 0.7 else if (world.focus >= 9) 1.0 else 0.0))
+            |> app/cascade_ui:s-trunk(f, x0: anim.ox + 580.0 * anim.sx, y0: anim.cry + anim.crr + 46.0, x2: anim.qgx, y2: anim.gy + 2.0, w: @as(f64, if (world.level == 0) 2.0 else if (world.focus < 9) 2.6 else 1.6), r: 0.32, g: 0.58, b: 0.90, a: @as(f64, if (world.level == 0) 0.78 else if (world.focus < 9) 0.85 else 0.52) * (1.0 - anim.descent), hot: @as(f64, if (world.level == 0) 0.7 else if (world.focus < 9) 1.0 else 0.0))
+            |> app/cascade_ui:s-trunk(f, x0: anim.ox + 580.0 * anim.sx, y0: anim.cry + anim.crr + 46.0, x2: anim.wgx, y2: anim.gy + 2.0, w: @as(f64, if (world.level == 0) 2.0 else if (world.focus >= 9) 2.6 else 1.6), r: 0.96, g: 0.78, b: 0.36, a: @as(f64, if (world.level == 0) 0.78 else if (world.focus >= 9) 0.85 else 0.52) * (1.0 - anim.descent), hot: @as(f64, if (world.level == 0) 0.7 else if (world.focus >= 9) 1.0 else 0.0))
             |> if (anim.du >= 0.0 and (world.dwho == -1 or (world.dwho >= 0 and world.dwho < 9)))
-                | then |> app/cascade_ui:s-pulse(f, x0: 580.0, y0: 182.0, mx: 462.5, my: 197.0, x2: 345.0, y2: 226.0, u: anim.du, r: 0.32, g: 0.58, b: 0.90, a: 0.95)
+                | then |> app/cascade_ui:s-pulse(f, x0: anim.ox + 580.0 * anim.sx, y0: anim.cry + anim.crr + 46.0, mx: (anim.ox + 580.0 * anim.sx + anim.qgx) * 0.5, my: (anim.cry + anim.crr + 46.0 + anim.gy + 2.0) * 0.5, x2: anim.qgx, y2: anim.gy + 2.0, u: anim.du, r: 0.32, g: 0.58, b: 0.90, a: 0.95)
             |> if (anim.du >= 0.0 and (world.dwho == -1 or (world.dwho >= 9 and world.dwho < 100)))
-                | then |> app/cascade_ui:s-pulse(f, x0: 580.0, y0: 182.0, mx: 712.5, my: 197.0, x2: 845.0, y2: 226.0, u: anim.du, r: 0.96, g: 0.78, b: 0.36, a: 0.95)
+                | then |> app/cascade_ui:s-pulse(f, x0: anim.ox + 580.0 * anim.sx, y0: anim.cry + anim.crr + 46.0, mx: (anim.ox + 580.0 * anim.sx + anim.wgx) * 0.5, my: (anim.cry + anim.crr + 46.0 + anim.gy + 2.0) * 0.5, x2: anim.wgx, y2: anim.gy + 2.0, u: anim.du, r: 0.96, g: 0.78, b: 0.36, a: 0.95)
             // ---- gate pills -------------------------------------------------
             // ---- fountain strands + scion nodes + names + beams ------------
             |> std/store:query(scions)
                 ! query s
-                    |> app/cascade_ui:fountain-strand(f, x0: if (s.gate == 0) 345.0 else 845.0, y0: 222.0, x2: s.dx, y2: s.dy - s.drad, w: 1.4 + 1.0 * s.foc, r: s.r0, g: s.g0, b: s.b0, a: (0.22 + 0.63 * s.foc + if (world.level == 1) 0.20 * anim.mic_a * s.foc else 0.0) * s.dalpha * (1.0 - anim.descent), hot: s.foc * (1.0 - anim.descent))
+                    |> app/cascade_ui:fountain-strand(f, x0: if (s.gate == 0) anim.qgx else anim.wgx, y0: anim.gy - 2.0, x2: s.dx, y2: s.dy - s.drad, w: 1.4 + 1.0 * s.foc, r: s.r0, g: s.g0, b: s.b0, a: (0.22 + 0.63 * s.foc + if (world.level == 1) 0.20 * anim.mic_a * s.foc else 0.0) * s.dalpha * (1.0 - anim.descent), hot: s.foc * (1.0 - anim.descent))
                     |> if (world.pause == 0 and s.id == world.focus)
-                        | then |> app/cascade_ui:strand-pulse(f, x0: if (s.gate == 0) 345.0 else 845.0, y0: 222.0, x2: s.dx, y2: s.dy - s.drad, u: anim.ph * 0.25 - @floor(anim.ph * 0.25), r: s.r0, g: s.g0, b: s.b0, a: 0.40 * (1.0 - anim.descent))
+                        | then |> app/cascade_ui:strand-pulse(f, x0: if (s.gate == 0) anim.qgx else anim.wgx, y0: anim.gy - 2.0, x2: s.dx, y2: s.dy - s.drad, u: anim.ph * 0.25 - @floor(anim.ph * 0.25), r: s.r0, g: s.g0, b: s.b0, a: 0.40 * (1.0 - anim.descent))
                     |> if (anim.du >= 0.0 and world.dwho == s.id)
-                        | then |> app/cascade_ui:strand-pulse(f, x0: if (s.gate == 0) 345.0 else 845.0, y0: 222.0, x2: s.dx, y2: s.dy - s.drad, u: anim.du, r: 0.98, g: 0.85, b: 0.55, a: 0.95)
-                            |> app/cascade_ui:beam-pulse(f, x: s.dx, y0: s.dy + s.drad + 26.0, u: anim.du, r: 0.98, g: 0.85, b: 0.55, a: 0.85)
+                        | then |> app/cascade_ui:strand-pulse(f, x0: if (s.gate == 0) anim.qgx else anim.wgx, y0: anim.gy - 2.0, x2: s.dx, y2: s.dy - s.drad, u: anim.du, r: 0.98, g: 0.85, b: 0.55, a: 0.95)
+                            |> app/cascade_ui:beam-pulse(f, y_end: anim.vh + 2.0, x: s.dx, y0: s.dy + s.drad + 26.0, u: anim.du, r: 0.98, g: 0.85, b: 0.55, a: 0.85)
             |> std/store:query(scions)
                 ! query s
-                    |> app/cascade_ui:reality-beam(f, x: s.dx, y0: s.dy + s.drad + 26.0, y_end: 812.0, s.r0, s.g0, s.b0, s.r1, s.g1, s.b1, hot: s.foc * (1.0 - anim.descent), fade: s.dalpha * (1.0 - anim.descent) * @as(f64, if (s.gate == 0) 0.45 + 0.55 * s.foc else 1.0))
+                    |> app/cascade_ui:reality-beam(f, x: s.dx, y0: s.dy + s.drad + 26.0, y_end: anim.vh + 2.0, s.r0, s.g0, s.b0, s.r1, s.g1, s.b1, hot: s.foc * (1.0 - anim.descent), fade: s.dalpha * (1.0 - anim.descent) * @as(f64, if (s.gate == 0) 0.45 + 0.55 * s.foc else 1.0))
             |> std/store:query(scions)
                 ! query s
                     |> app/cascade_ui:cascade-node(f, cx: s.dx, cy: s.dy, rad: s.drad, r: s.r0, g: s.g0, b: s.b0, focus_a: s.foc, alpha: s.dalpha * @as(f64, if (s.gate == 0) 0.52 + 0.48 * s.foc else 1.0))
@@ -167,18 +171,18 @@ libs/canvas:window.open(width: 1160, height: 810, title: "omni — scions cascad
             // ---- the Crown — always wearing the living prismatic rim --------
             |> app/cascade_ui:prismatic-ring(f, cx: anim.crx, cy: anim.cry, rad: anim.crr, rim_w: 3.2, ph: anim.ph * 0.85, glow: 0.65 + 0.35 * @as(f64, if (world.level == 0) 1.0 else 0.0) + 0.4 * anim.mic_a, alpha: 1.0)
             |> app/cascade_ui:breath-rings(f, cx: anim.crx, cy: anim.cry, rad: anim.crr, r: 0.91, g: 0.81, b: 0.63, mic_a: if (world.level == 0) anim.mic_a else 0.0, alpha: 1.0, anim.ph)
-            |> libs/canvas:draw.textface(f, x: anim.crx - 16.0, y: 128.0, size: 14.5, font: world.sf, r: 0.96, g: 0.95, b: 0.91, a: (1.0 - anim.descent) * 0.95, text: "Omni")
-            |> libs/canvas:draw.textface(f, x: anim.crx - 69.0, y: 147.0, size: 10.5, font: world.ob, r: 0.48, g: 0.45, b: 0.40, a: (1.0 - anim.descent) * 0.9, text: "first point of contact")
+            |> libs/canvas:draw.textface(f, x: anim.crx - 16.0, y: anim.cry + anim.crr + 8.0, size: 14.5, font: world.sf, r: 0.96, g: 0.95, b: 0.91, a: (1.0 - anim.descent) * 0.95, text: "Omni")
+            |> libs/canvas:draw.textface(f, x: anim.crx - 69.0, y: anim.cry + anim.crr + 27.0, size: 10.5, font: world.ob, r: 0.48, g: 0.45, b: 0.40, a: (1.0 - anim.descent) * 0.9, text: "first point of contact")
             |> if (anim.descent > 0.3)
                 | then |> libs/canvas:draw.textface(f, x: anim.crx - 24.0, y: anim.cry + anim.crr + 8.0, size: 10.0, font: world.ob, r: 0.60, g: 0.56, b: 0.46, a: (anim.descent - 0.3) / 0.7 * 0.85, text: "<- omni")
             // ---- L2 workers: strands + beams + nodes + labels --------------
             |> std/store:query(workers)
                 ! query k when k.wa > 0.005
-                    |> app/cascade_ui:fountain-strand(f, x0: 580.0, y0: 224.0, x2: k.wx, y2: k.wy - k.wr, w: 1.2 + 0.9 * k.wfoc, r: k.r0, g: k.g0, b: k.b0, a: (0.24 + 0.66 * k.wfoc) * k.wa, hot: k.wfoc)
-                    |> app/cascade_ui:reality-beam(f, x: k.wx, y0: k.wy + k.wr + 26.0, y_end: 812.0, k.r0, k.g0, k.b0, k.r1, k.g1, k.b1, hot: k.wfoc, fade: k.wa)
+                    |> app/cascade_ui:fountain-strand(f, x0: anim.ox + 580.0 * anim.sx, y0: 130.0 * anim.sy + 36.0 * anim.ur + 58.0, x2: k.wx, y2: k.wy - k.wr, w: 1.2 + 0.9 * k.wfoc, r: k.r0, g: k.g0, b: k.b0, a: (0.24 + 0.66 * k.wfoc) * k.wa, hot: k.wfoc)
+                    |> app/cascade_ui:reality-beam(f, x: k.wx, y0: k.wy + k.wr + 26.0, y_end: anim.vh + 2.0, k.r0, k.g0, k.b0, k.r1, k.g1, k.b1, hot: k.wfoc, fade: k.wa)
                     |> if (anim.du >= 0.0 and world.dwho == 100 + k.slot and k.slot < world.wn)
-                        | then |> app/cascade_ui:strand-pulse(f, x0: 580.0, y0: 224.0, x2: k.wx, y2: k.wy - k.wr, u: anim.du, r: 0.98, g: 0.85, b: 0.55, a: 0.95)
-                            |> app/cascade_ui:beam-pulse(f, x: k.wx, y0: k.wy + k.wr + 26.0, u: anim.du, r: 0.98, g: 0.85, b: 0.55, a: 0.85)
+                        | then |> app/cascade_ui:strand-pulse(f, x0: anim.ox + 580.0 * anim.sx, y0: 130.0 * anim.sy + 36.0 * anim.ur + 58.0, x2: k.wx, y2: k.wy - k.wr, u: anim.du, r: 0.98, g: 0.85, b: 0.55, a: 0.95)
+                            |> app/cascade_ui:beam-pulse(f, y_end: anim.vh + 2.0, x: k.wx, y0: k.wy + k.wr + 26.0, u: anim.du, r: 0.98, g: 0.85, b: 0.55, a: 0.85)
                     |> app/cascade_ui:cascade-node(f, cx: k.wx, cy: k.wy, rad: k.wr, r: k.r0, g: k.g0, b: k.b0, focus_a: k.wfoc, alpha: k.wa)
                     |> app/cascade_ui:breath-rings(f, cx: k.wx, cy: k.wy, rad: k.wr, r: k.r0, g: k.g0, b: k.b0, mic_a: if (world.level == 2 and k.wfoc > 0.5) anim.mic_a else 0.0, alpha: k.wa, anim.ph)
                     |> if (k.wfoc > 0.03)
@@ -207,16 +211,16 @@ libs/canvas:window.open(width: 1160, height: 810, title: "omni — scions cascad
             |> libs/canvas:draw.dome(f, x: anim.crx - anim.crr * 1.12, y: anim.cry - anim.crr * 1.12, w: anim.crr * 2.24, h: anim.crr * 2.24, radius: anim.crr * 1.12, bulge: 0.68, refract: 18.0, rim: 0.75, frost: 0.4, spec: 0.72, chroma: 0.78, sat: 1.65, r: 1.0, g: 0.96, b: 0.90, a: 0.06)
             // liquid-glass gate lenses over the live strands
             |> if (anim.descent < 0.92)
-                | then |> libs/canvas:draw.glass(f, x: 247.0, y: 207.0, w: 196.0, h: 34.0, radius: 17.0, bezel: 13.0, refract: 16.0, rim: 0.72, aberr: 0.72, frost: 1.8, sat: 1.65, r: 0.45, g: 0.70, b: 1.0, a: 0.12 * (1.0 - anim.descent))
-                    |> libs/canvas:draw.glass(f, x: 752.0, y: 207.0, w: 186.0, h: 34.0, radius: 17.0, bezel: 13.0, refract: 16.0, rim: 0.78, aberr: 0.78, frost: 1.8, sat: 1.70, r: 1.0, g: 0.84, b: 0.52, a: 0.14 * (1.0 - anim.descent))
-                    |> libs/canvas:draw.roundrect(f, x: 247.0, y: 207.0, w: 196.0, h: 34.0, radius: 17.0, r: 0.03, g: 0.028, b: 0.03, a: 0.24 * (1.0 - anim.descent))
-                    |> libs/canvas:draw.roundrect(f, x: 752.0, y: 207.0, w: 186.0, h: 34.0, radius: 17.0, r: 0.03, g: 0.028, b: 0.03, a: 0.24 * (1.0 - anim.descent))
-                    |> libs/canvas:draw.roundrect(f, x: 264.0, y: 221.0, w: 6.0, h: 6.0, radius: 3.0, r: 0.32, g: 0.58, b: 0.90, a: 1.0 - anim.descent)
-                    |> libs/canvas:draw.roundrect(f, x: 769.0, y: 221.0, w: 6.0, h: 6.0, radius: 3.0, r: 0.96, g: 0.78, b: 0.36, a: 1.0 - anim.descent)
-                    |> libs/canvas:draw.textface(f, x: 277.0, y: 215.0, size: 15.0, font: world.sf, r: 0.75, g: 0.85, b: 0.98, a: 1.0 - anim.descent, text: "9")
-                    |> libs/canvas:draw.textface(f, x: 782.0, y: 215.0, size: 15.0, font: world.sf, r: 0.98, g: 0.88, b: 0.62, a: 1.0 - anim.descent, text: "3")
-                    |> libs/canvas:draw.textface(f, x: 295.0, y: 218.0, size: 10.5, font: world.ob, r: 0.61, g: 0.64, b: 0.70, a: 0.95 * (1.0 - anim.descent), text: "quiet · running")
-                    |> libs/canvas:draw.textface(f, x: 800.0, y: 218.0, size: 10.5, font: world.ob, r: 0.85, g: 0.76, b: 0.59, a: 0.95 * (1.0 - anim.descent), text: "warm · active")
+                | then |> libs/canvas:draw.glass(f, x: anim.qgx - 98.0, y: anim.gy - 17.0, w: 196.0, h: 34.0, radius: 17.0, bezel: 13.0, refract: 16.0, rim: 0.72, aberr: 0.72, frost: 1.8, sat: 1.65, r: 0.45, g: 0.70, b: 1.0, a: 0.12 * (1.0 - anim.descent))
+                    |> libs/canvas:draw.glass(f, x: anim.wgx - 93.0, y: anim.gy - 17.0, w: 186.0, h: 34.0, radius: 17.0, bezel: 13.0, refract: 16.0, rim: 0.78, aberr: 0.78, frost: 1.8, sat: 1.70, r: 1.0, g: 0.84, b: 0.52, a: 0.14 * (1.0 - anim.descent))
+                    |> libs/canvas:draw.roundrect(f, x: anim.qgx - 98.0, y: anim.gy - 17.0, w: 196.0, h: 34.0, radius: 17.0, r: 0.03, g: 0.028, b: 0.03, a: 0.24 * (1.0 - anim.descent))
+                    |> libs/canvas:draw.roundrect(f, x: anim.wgx - 93.0, y: anim.gy - 17.0, w: 186.0, h: 34.0, radius: 17.0, r: 0.03, g: 0.028, b: 0.03, a: 0.24 * (1.0 - anim.descent))
+                    |> libs/canvas:draw.roundrect(f, x: anim.qgx - 81.0, y: anim.gy - 3.0, w: 6.0, h: 6.0, radius: 3.0, r: 0.32, g: 0.58, b: 0.90, a: 1.0 - anim.descent)
+                    |> libs/canvas:draw.roundrect(f, x: anim.wgx - 76.0, y: anim.gy - 3.0, w: 6.0, h: 6.0, radius: 3.0, r: 0.96, g: 0.78, b: 0.36, a: 1.0 - anim.descent)
+                    |> libs/canvas:draw.textface(f, x: anim.qgx - 68.0, y: anim.gy - 9.0, size: 15.0, font: world.sf, r: 0.75, g: 0.85, b: 0.98, a: 1.0 - anim.descent, text: "9")
+                    |> libs/canvas:draw.textface(f, x: anim.wgx - 63.0, y: anim.gy - 9.0, size: 15.0, font: world.sf, r: 0.98, g: 0.88, b: 0.62, a: 1.0 - anim.descent, text: "3")
+                    |> libs/canvas:draw.textface(f, x: anim.qgx - 50.0, y: anim.gy - 6.0, size: 10.5, font: world.ob, r: 0.61, g: 0.64, b: 0.70, a: 0.95 * (1.0 - anim.descent), text: "quiet · running")
+                    |> libs/canvas:draw.textface(f, x: anim.wgx - 45.0, y: anim.gy - 6.0, size: 10.5, font: world.ob, r: 0.85, g: 0.76, b: 0.59, a: 0.95 * (1.0 - anim.descent), text: "warm · active")
             // liquid-glass active badge pill over the hot beam
             |> if (world.level == 1)
                 | then |> std/store:query(scions)
@@ -244,53 +248,53 @@ libs/canvas:window.open(width: 1160, height: 810, title: "omni — scions cascad
                         ! query s when s.id == world.focus
                             |> libs/canvas:draw.textface(f, x: 228.0, y: 21.0, size: 11.5, font: world.sf, r: 0.91, g: 0.81, b: 0.63, a: 0.95, text: s.name)
             |> if (anim.mic_a <= 0.05 and world.last_btn > 0 and world.frame - world.last_btn_f < 100)
-                | then |> libs/canvas:draw.frost(f, x: 884.0, y: 14.0, w: 262.0, h: 32.0, radius: 16.0, rough: 10.0, edge: 10.0, grain: 0.16, milk: 0.14, r: 0.16, g: 0.14, b: 0.10, a: 0.85)
-                    |> libs/canvas:draw.panel(f, x: 884.0, y: 14.0, w: 262.0, h: 32.0, radius: 16.0, r: 0.0, g: 0.0, b: 0.0, a: 0.0, bw: 1.0, br: 0.96, bg: 0.80, bb: 0.44, ba: 0.55)
-                    |> libs/canvas:draw.roundrect(f, x: 900.0, y: 27.0, w: 7.0, h: 7.0, radius: 3.5, r: 0.55, g: 0.95, b: 0.45, a: 0.95)
-                    |> libs/canvas:draw.textface(f, x: 916.0, y: 23.0, size: 10.5, font: world.ob, r: 0.93, g: 0.83, b: 0.62, a: 0.98, text: "REMOTE")
+                | then |> libs/canvas:draw.frost(f, x: anim.vw - 284.0, y: 14.0, w: 262.0, h: 32.0, radius: 16.0, rough: 10.0, edge: 10.0, grain: 0.16, milk: 0.14, r: 0.16, g: 0.14, b: 0.10, a: 0.85)
+                    |> libs/canvas:draw.panel(f, x: anim.vw - 284.0, y: 14.0, w: 262.0, h: 32.0, radius: 16.0, r: 0.0, g: 0.0, b: 0.0, a: 0.0, bw: 1.0, br: 0.96, bg: 0.80, bb: 0.44, ba: 0.55)
+                    |> libs/canvas:draw.roundrect(f, x: anim.vw - 268.0, y: 27.0, w: 7.0, h: 7.0, radius: 3.5, r: 0.55, g: 0.95, b: 0.45, a: 0.95)
+                    |> libs/canvas:draw.textface(f, x: anim.vw - 252.0, y: 23.0, size: 10.5, font: world.ob, r: 0.93, g: 0.83, b: 0.62, a: 0.98, text: "REMOTE")
                     |> if (world.last_btn == 1)
-                        | then |> libs/canvas:draw.textface(f, x: 964.0, y: 23.0, size: 10.5, font: world.ob, r: 0.96, g: 0.88, b: 0.70, a: 0.95, text: "· DPAD UP")
+                        | then |> libs/canvas:draw.textface(f, x: anim.vw - 204.0, y: 23.0, size: 10.5, font: world.ob, r: 0.96, g: 0.88, b: 0.70, a: 0.95, text: "· DPAD UP")
                     |> if (world.last_btn == 2)
-                        | then |> libs/canvas:draw.textface(f, x: 964.0, y: 23.0, size: 10.5, font: world.ob, r: 0.96, g: 0.88, b: 0.70, a: 0.95, text: "· DPAD DOWN")
+                        | then |> libs/canvas:draw.textface(f, x: anim.vw - 204.0, y: 23.0, size: 10.5, font: world.ob, r: 0.96, g: 0.88, b: 0.70, a: 0.95, text: "· DPAD DOWN")
                     |> if (world.last_btn == 3)
-                        | then |> libs/canvas:draw.textface(f, x: 964.0, y: 23.0, size: 10.5, font: world.ob, r: 0.96, g: 0.88, b: 0.70, a: 0.95, text: "· DPAD LEFT")
+                        | then |> libs/canvas:draw.textface(f, x: anim.vw - 204.0, y: 23.0, size: 10.5, font: world.ob, r: 0.96, g: 0.88, b: 0.70, a: 0.95, text: "· DPAD LEFT")
                     |> if (world.last_btn == 4)
-                        | then |> libs/canvas:draw.textface(f, x: 964.0, y: 23.0, size: 10.5, font: world.ob, r: 0.96, g: 0.88, b: 0.70, a: 0.95, text: "· DPAD RIGHT")
+                        | then |> libs/canvas:draw.textface(f, x: anim.vw - 204.0, y: 23.0, size: 10.5, font: world.ob, r: 0.96, g: 0.88, b: 0.70, a: 0.95, text: "· DPAD RIGHT")
                     |> if (world.last_btn == 5)
-                        | then |> libs/canvas:draw.textface(f, x: 964.0, y: 23.0, size: 10.5, font: world.ob, r: 0.96, g: 0.88, b: 0.70, a: 0.95, text: "· CENTER")
+                        | then |> libs/canvas:draw.textface(f, x: anim.vw - 204.0, y: 23.0, size: 10.5, font: world.ob, r: 0.96, g: 0.88, b: 0.70, a: 0.95, text: "· CENTER")
                     |> if (world.last_btn == 6)
-                        | then |> libs/canvas:draw.textface(f, x: 964.0, y: 23.0, size: 10.5, font: world.ob, r: 0.96, g: 0.88, b: 0.70, a: 0.95, text: "· PLAY")
+                        | then |> libs/canvas:draw.textface(f, x: anim.vw - 204.0, y: 23.0, size: 10.5, font: world.ob, r: 0.96, g: 0.88, b: 0.70, a: 0.95, text: "· PLAY")
                     |> if (world.last_btn == 7)
-                        | then |> libs/canvas:draw.textface(f, x: 964.0, y: 23.0, size: 10.5, font: world.ob, r: 0.96, g: 0.88, b: 0.70, a: 0.95, text: "· BACK")
+                        | then |> libs/canvas:draw.textface(f, x: anim.vw - 204.0, y: 23.0, size: 10.5, font: world.ob, r: 0.96, g: 0.88, b: 0.70, a: 0.95, text: "· BACK")
                     |> if (world.last_btn == 8)
-                        | then |> libs/canvas:draw.textface(f, x: 964.0, y: 23.0, size: 10.5, font: world.ob, r: 0.96, g: 0.88, b: 0.70, a: 0.95, text: "· MIC")
+                        | then |> libs/canvas:draw.textface(f, x: anim.vw - 204.0, y: 23.0, size: 10.5, font: world.ob, r: 0.96, g: 0.88, b: 0.70, a: 0.95, text: "· MIC")
                     |> if (world.last_btn == 9)
-                        | then |> libs/canvas:draw.textface(f, x: 964.0, y: 23.0, size: 10.5, font: world.ob, r: 0.96, g: 0.88, b: 0.70, a: 0.95, text: "· MUTE")
+                        | then |> libs/canvas:draw.textface(f, x: anim.vw - 204.0, y: 23.0, size: 10.5, font: world.ob, r: 0.96, g: 0.88, b: 0.70, a: 0.95, text: "· MUTE")
                     |> if (world.last_btn == 10)
-                        | then |> libs/canvas:draw.textface(f, x: 964.0, y: 23.0, size: 10.5, font: world.ob, r: 0.96, g: 0.88, b: 0.70, a: 0.95, text: "· TV")
+                        | then |> libs/canvas:draw.textface(f, x: anim.vw - 204.0, y: 23.0, size: 10.5, font: world.ob, r: 0.96, g: 0.88, b: 0.70, a: 0.95, text: "· TV")
                     |> if (world.last_btn == 11)
-                        | then |> libs/canvas:draw.textface(f, x: 964.0, y: 23.0, size: 10.5, font: world.ob, r: 0.96, g: 0.88, b: 0.70, a: 0.95, text: "· VOL +")
+                        | then |> libs/canvas:draw.textface(f, x: anim.vw - 204.0, y: 23.0, size: 10.5, font: world.ob, r: 0.96, g: 0.88, b: 0.70, a: 0.95, text: "· VOL +")
                     |> if (world.last_btn == 12)
-                        | then |> libs/canvas:draw.textface(f, x: 964.0, y: 23.0, size: 10.5, font: world.ob, r: 0.96, g: 0.88, b: 0.70, a: 0.95, text: "· VOL -")
+                        | then |> libs/canvas:draw.textface(f, x: anim.vw - 204.0, y: 23.0, size: 10.5, font: world.ob, r: 0.96, g: 0.88, b: 0.70, a: 0.95, text: "· VOL -")
             |> if (world.hud == 1 and anim.mic_a <= 0.05 and (world.last_btn == 0 or world.frame - world.last_btn_f >= 100))
-                | then |> libs/canvas:draw.frost(f, x: 904.0, y: 16.0, w: 230.0, h: 26.0, radius: 13.0, rough: 10.0, edge: 10.0, grain: 0.16, milk: 0.14, r: 0.14, g: 0.13, b: 0.12, a: 0.82)
-                    |> libs/canvas:draw.panel(f, x: 904.0, y: 16.0, w: 230.0, h: 26.0, radius: 13.0, r: 0.0, g: 0.0, b: 0.0, a: 0.0, bw: 1.0, br: 0.68, bg: 0.59, bb: 0.44, ba: 0.18)
-                    |> libs/canvas:draw.textface(f, x: 922.0, y: 23.0, size: 10.0, font: world.ob, r: 0.55, g: 0.51, b: 0.43, a: 0.85, text: "d-pad · center · mic · back")
+                | then |> libs/canvas:draw.frost(f, x: anim.vw - 252.0, y: 16.0, w: 230.0, h: 26.0, radius: 13.0, rough: 10.0, edge: 10.0, grain: 0.16, milk: 0.14, r: 0.14, g: 0.13, b: 0.12, a: 0.82)
+                    |> libs/canvas:draw.panel(f, x: anim.vw - 252.0, y: 16.0, w: 230.0, h: 26.0, radius: 13.0, r: 0.0, g: 0.0, b: 0.0, a: 0.0, bw: 1.0, br: 0.68, bg: 0.59, bb: 0.44, ba: 0.18)
+                    |> libs/canvas:draw.textface(f, x: anim.vw - 234.0, y: 23.0, size: 10.0, font: world.ob, r: 0.55, g: 0.51, b: 0.43, a: 0.85, text: "d-pad · center · mic · back")
             |> if (world.hud == 1 and anim.mic_a > 0.05)
-                | then |> libs/canvas:draw.frost(f, x: 898.0, y: 14.0, w: 246.0, h: 32.0, radius: 16.0, rough: 10.0, edge: 10.0, grain: 0.16, milk: 0.14, r: 0.14, g: 0.12, b: 0.10, a: 0.82)
-                    |> libs/canvas:draw.panel(f, x: 898.0, y: 14.0, w: 246.0, h: 32.0, radius: 16.0, r: 0.0, g: 0.0, b: 0.0, a: 0.0, bw: 1.0, br: 0.93, bg: 0.81, bb: 0.55, ba: 0.45)
-                    |> libs/canvas:draw.textface(f, x: 912.0, y: 23.0, size: 10.0, font: world.ob, r: 0.93, g: 0.83, b: 0.62, a: 0.95, text: "SPEAKING ->")
-                    |> app/cascade_ui:speak-bars(f, x: 1000.0, y: 34.0, anim.mic_a, anim.ph)
+                | then |> libs/canvas:draw.frost(f, x: anim.vw - 278.0, y: 14.0, w: 256.0, h: 32.0, radius: 16.0, rough: 10.0, edge: 10.0, grain: 0.16, milk: 0.14, r: 0.14, g: 0.12, b: 0.10, a: 0.82)
+                    |> libs/canvas:draw.panel(f, x: anim.vw - 278.0, y: 14.0, w: 256.0, h: 32.0, radius: 16.0, r: 0.0, g: 0.0, b: 0.0, a: 0.0, bw: 1.0, br: 0.93, bg: 0.81, bb: 0.55, ba: 0.45)
+                    |> libs/canvas:draw.textface(f, x: anim.vw - 264.0, y: 23.0, size: 10.0, font: world.ob, r: 0.93, g: 0.83, b: 0.62, a: 0.95, text: "SPEAKING ->")
+                    |> app/cascade_ui:speak-bars(f, x: anim.vw - 182.0, y: 34.0, anim.mic_a, anim.ph)
                     |> if (world.level == 0)
-                        | then |> libs/canvas:draw.textface(f, x: 1090.0, y: 23.0, size: 10.0, font: world.ob, r: 0.93, g: 0.83, b: 0.62, a: 0.95, text: "OMNI")
+                        | then |> libs/canvas:draw.textface(f, x: anim.vw - 94.0, y: 23.0, size: 10.0, font: world.ob, r: 0.93, g: 0.83, b: 0.62, a: 0.95, text: "OMNI")
                     |> if (world.level == 1)
                         | then |> std/store:query(scions)
                             ! query s when s.id == world.focus
-                                |> libs/canvas:draw.textface(f, x: 1090.0, y: 23.0, size: 10.0, font: world.ob, r: 0.93, g: 0.83, b: 0.62, a: 0.95, text: s.name)
+                                |> libs/canvas:draw.textface(f, x: anim.vw - 94.0, y: 23.0, size: 10.0, font: world.ob, r: 0.93, g: 0.83, b: 0.62, a: 0.95, text: s.name)
                     |> if (world.level == 2)
                         | then |> std/store:query(workers)
                             ! query k when k.slot == world.wfocus and (k.sid == world.focus or (world.focus < 9 and k.sid == 0))
-                                |> libs/canvas:draw.textface(f, x: 1090.0, y: 23.0, size: 10.0, font: world.ob, r: 0.93, g: 0.83, b: 0.62, a: 0.95, text: k.name)
+                                |> libs/canvas:draw.textface(f, x: anim.vw - 94.0, y: 23.0, size: 10.0, font: world.ob, r: 0.93, g: 0.83, b: 0.62, a: 0.95, text: k.name)
             |> libs/canvas:draw.bloom(f, threshold: 0.46, radius: 15.0, intensity: 0.50)
             // ---- scripted snaps --------------------------------------------
             |> if (world.snap == 1 and world.frame == 45)
@@ -302,6 +306,14 @@ libs/canvas:window.open(width: 1160, height: 810, title: "omni — scions cascad
             |> if (world.snap == 1 and world.frame == 225)
                 | then |> libs/canvas:window.snap(path: "/tmp/cascade_s3_deep.bmp")
             |> if (world.snap == 1 and world.frame == 232)
+                | then |> libs/host:quit()
+            |> if (world.snap == 2 and world.frame == 45)
+                | then |> libs/canvas:window.snap(path: "/tmp/cascade_wide_warm.bmp")
+            |> if (world.snap == 2 and world.frame == 60)
+                | then |> std/store:stored { world.level: 2, world.wfocus: 1 }
+            |> if (world.snap == 2 and world.frame == 120)
+                | then |> libs/canvas:window.snap(path: "/tmp/cascade_wide_deep.bmp")
+            |> if (world.snap == 2 and world.frame == 128)
                 | then |> libs/host:quit()
         ! remote-button r when r.down == 1 and r.page == 12 and r.button == 66
             |> std/io:print.ln("remote: page={{ r.page:d }} btn={{ r.button:d }} down={{ r.down:d }}")
