@@ -1,0 +1,150 @@
+// scion_ui — pure draw tors for the native Metal Scion hierarchy.
+// Lantern language (rough/VISUAL_LANGUAGE.md): one hue as light, emission
+// stacked at low alpha, luminance not shadow. Consumer owns all state;
+// every tor here is a frame-pure composition over libs/canvas.
+
+~import libs/canvas
+~import libs/math
+
+// tendril — a quadratic Bezier between a parent node (x0,y0) and a child
+// (x2,y2); the control point sways. Three stacked SDF strokes: wide glow,
+// mid aura, crisp core.
+~pub tor tendril {
+    f: *libs/canvas:Frame<frame>,
+    x0: f64, y0: f64, x2: f64, y2: f64,
+    sway: f64, w: f64, r: f64, g: f64, b: f64, a: f64,
+}
+
+~tendril = libs/canvas:draw.bezier(f, x0, y0, x1: x0 * 0.68 + x2 * 0.32 + sway, y1: y0 + (y2 - y0) * 0.56, x2, y2, w: w * 4.2, r, g, b, a: a * 0.14)
+    |> libs/canvas:draw.bezier(f, x0, y0, x1: x0 * 0.68 + x2 * 0.32 + sway, y1: y0 + (y2 - y0) * 0.56, x2, y2, w: w * 2.0, r, g, b, a: a * 0.28)
+    |> libs/canvas:draw.bezier(f, x0, y0, x1: x0 * 0.68 + x2 * 0.32 + sway, y1: y0 + (y2 - y0) * 0.56, x2, y2, w, r, g, b, a)
+    // intertwined harmonic filament — a second, counter-swaying strand
+    |> libs/canvas:draw.bezier(f, x0, y0, x1: x0 * 0.58 + x2 * 0.42 - sway * 1.4, y1: y0 + (y2 - y0) * 0.56, x2, y2, w: w * 0.55, r, g, b, a: a * 0.35)
+
+// wisp — a single delicate strand for Tier-2 worker links. Same organic
+// control point, no intertwined filament.
+~pub tor wisp {
+    f: *libs/canvas:Frame<frame>,
+    x0: f64, y0: f64, x2: f64, y2: f64,
+    sway: f64, w: f64, r: f64, g: f64, b: f64, a: f64,
+}
+
+~wisp = libs/canvas:draw.bezier(f, x0, y0, x1: x0 * 0.68 + x2 * 0.32 + sway, y1: y0 + (y2 - y0) * 0.56, x2, y2, w: w * 2.4, r, g, b, a: a * 0.22)
+    |> libs/canvas:draw.bezier(f, x0, y0, x1: x0 * 0.68 + x2 * 0.32 + sway, y1: y0 + (y2 - y0) * 0.56, x2, y2, w, r, g, b, a)
+
+// pulse-bead — a signal bead at parameter u along the same quadratic
+// Bezier a tendril draws: (1-u)^2 P0 + 2(1-u)u P1 + u^2 P2. Two radial
+// layers: soft warm halo, bright near-white core.
+~pub tor pulse-bead {
+    f: *libs/canvas:Frame<frame>,
+    x0: f64, y0: f64, mx: f64, my: f64, x2: f64, y2: f64,
+    u: f64, r: f64, g: f64, b: f64, a: f64,
+}
+
+~pulse-bead = libs/canvas:draw.gradient.radial(f,
+        x: (1.0 - u) * (1.0 - u) * x0 + 2.0 * (1.0 - u) * u * mx + u * u * x2 - 10.0,
+        y: (1.0 - u) * (1.0 - u) * y0 + 2.0 * (1.0 - u) * u * my + u * u * y2 - 10.0,
+        w: 20.0, h: 20.0, radius: 10.0,
+        cx: (1.0 - u) * (1.0 - u) * x0 + 2.0 * (1.0 - u) * u * mx + u * u * x2,
+        cy: (1.0 - u) * (1.0 - u) * y0 + 2.0 * (1.0 - u) * u * my + u * u * y2,
+        cr: 10.0, r0: r, g0: g, b0: b, a0: a * 0.5, r1: r, g1: g, b1: b, a1: 0.0)
+    |> libs/canvas:draw.gradient.radial(f,
+        x: (1.0 - u) * (1.0 - u) * x0 + 2.0 * (1.0 - u) * u * mx + u * u * x2 - 4.5,
+        y: (1.0 - u) * (1.0 - u) * y0 + 2.0 * (1.0 - u) * u * my + u * u * y2 - 4.5,
+        w: 9.0, h: 9.0, radius: 4.5,
+        cx: (1.0 - u) * (1.0 - u) * x0 + 2.0 * (1.0 - u) * u * mx + u * u * x2,
+        cy: (1.0 - u) * (1.0 - u) * y0 + 2.0 * (1.0 - u) * u * my + u * u * y2,
+        cr: 4.5, r0: 0.99, g0: 0.96, b0: 0.88, a0: a, r1: 0.99, g1: 0.96, b1: 0.88, a1: 0.0)
+
+// node-ring — the Lantern/schematic concentric anatomy shared by Scions
+// and Workers: radial aura, obsidian socket, luminous accent ring that
+// blends toward pearl with focus, ink pupil, warm ember core. `alert_a`
+// adds a slow pulsing amber outer beacon.
+~pub tor node-ring {
+    f: *libs/canvas:Frame<frame>,
+    cx: f64, cy: f64, rad: f64,
+    r: f64, g: f64, b: f64,
+    focus_a: f64, alert_a: f64, alpha: f64, ph: f64, mic_a: f64,
+}
+
+~node-ring = libs/canvas:draw.gradient.radial(f, x: cx - rad * 2.6, y: cy - rad * 2.6, w: rad * 5.2, h: rad * 5.2, radius: rad * 2.6, cx, cy, cr: rad * 2.6, r0: r, g0: g, b0: b, a0: alpha * (0.06 + 0.10 * focus_a), r1: r, g1: g, b1: b, a1: 0.0)
+    // acoustic breathing rings — accent blended toward warm champagne
+    |> libs/math:sin(x: ph * 2.2) : nb1
+    |> libs/math:sin(x: ph * 2.2 + 1.3) : nb2
+    |> if (mic_a > 0.02)
+        | then |> libs/canvas:draw.panel(f, x: cx - rad - 9.0 - nb1 * 2.5, y: cy - rad - 9.0 - nb1 * 2.5, w: (rad + 9.0 + nb1 * 2.5) * 2.0, h: (rad + 9.0 + nb1 * 2.5) * 2.0, radius: rad + 9.0 + nb1 * 2.5, r: 0.0, g: 0.0, b: 0.0, a: 0.0, bw: 1.0, br: r + (0.93 - r) * 0.55, bg: g + (0.83 - g) * 0.55, bb: b + (0.62 - b) * 0.55, ba: alpha * mic_a * 0.28)
+            |> libs/canvas:draw.panel(f, x: cx - rad - 19.0 - nb2 * 3.5, y: cy - rad - 19.0 - nb2 * 3.5, w: (rad + 19.0 + nb2 * 3.5) * 2.0, h: (rad + 19.0 + nb2 * 3.5) * 2.0, radius: rad + 19.0 + nb2 * 3.5, r: 0.0, g: 0.0, b: 0.0, a: 0.0, bw: 0.9, br: r + (0.93 - r) * 0.55, bg: g + (0.83 - g) * 0.55, bb: b + (0.62 - b) * 0.55, ba: alpha * mic_a * 0.14)
+    |> libs/canvas:draw.gradient.radial(f, x: cx - rad * 1.7, y: cy - rad * 1.7, w: rad * 3.4, h: rad * 3.4, radius: rad * 1.7, cx, cy, cr: rad * 1.7, r0: r, g0: g, b0: b, a0: alpha * (0.08 + 0.12 * focus_a), r1: r, g1: g, b1: b, a1: 0.0)
+    // obsidian socket
+    |> libs/canvas:draw.roundrect(f, x: cx - rad, y: cy - rad, w: rad * 2.0, h: rad * 2.0, radius: rad, r: 0.078, g: 0.067, b: 0.043, a: alpha * 0.96)
+    // luminous accent ring — accent blends toward pearl with focus
+    |> libs/canvas:draw.panel(f, x: cx - rad, y: cy - rad, w: rad * 2.0, h: rad * 2.0, radius: rad, r: 0.0, g: 0.0, b: 0.0, a: 0.0, bw: 1.4 + 1.0 * focus_a, br: r + (0.98 - r) * focus_a, bg: g + (0.95 - g) * focus_a, bb: b + (0.90 - b) * focus_a, ba: alpha * (0.55 + 0.42 * focus_a))
+    // faint outer halo ring
+    |> libs/canvas:draw.panel(f, x: cx - rad - 4.5, y: cy - rad - 4.5, w: (rad + 4.5) * 2.0, h: (rad + 4.5) * 2.0, radius: rad + 4.5, r: 0.0, g: 0.0, b: 0.0, a: 0.0, bw: 0.8, br: r, bg: g, bb: b, ba: alpha * 0.16)
+    // ink pupil
+    |> libs/canvas:draw.roundrect(f, x: cx - rad * 0.42, y: cy - rad * 0.42, w: rad * 0.84, h: rad * 0.84, radius: rad * 0.42, r: 0.031, g: 0.027, b: 0.020, a: alpha)
+    // warm ember core
+    |> libs/canvas:draw.gradient.radial(f, x: cx - rad * 0.40, y: cy - rad * 0.40, w: rad * 0.80, h: rad * 0.80, radius: rad * 0.40, cx, cy, cr: rad * 0.40, r0: 0.98, g0: 0.90, b0: 0.74, a0: alpha * (0.10 + 0.42 * focus_a), r1: 0.98, g1: 0.90, b1: 0.74, a1: 0.0)
+    |> if (alert_a > 0.01)
+        | then |> libs/canvas:draw.panel(f, x: cx - rad - 10.0, y: cy - rad - 10.0, w: (rad + 10.0) * 2.0, h: (rad + 10.0) * 2.0, radius: rad + 10.0, r: 0.0, g: 0.0, b: 0.0, a: 0.0, bw: 1.1, br: 0.96, bg: 0.78, bb: 0.45, ba: alpha * alert_a * 0.5)
+
+// crown-ring — the Crown node's anatomy: wide champagne glow, optional
+// acoustic breathing rings while mic_a > 0.02, halo, obsidian bezel,
+// thick luminous annulus brightening toward pearl with focus, ink pupil,
+// warm ember.
+~pub tor crown-ring {
+    f: *libs/canvas:Frame<frame>,
+    cx: f64, cy: f64, rad: f64,
+    mic_a: f64, focus_a: f64, alpha: f64, ph: f64,
+}
+
+~crown-ring = libs/canvas:draw.gradient.radial(f, x: cx - rad * 3.2, y: cy - rad * 3.2, w: rad * 6.4, h: rad * 6.4, radius: rad * 3.2, cx, cy, cr: rad * 3.2, r0: 0.91, g0: 0.81, b0: 0.63, a0: alpha * (0.10 + 0.10 * focus_a), r1: 0.91, g1: 0.81, b1: 0.63, a1: 0.0)
+    |> libs/canvas:draw.gradient.radial(f, x: cx - rad * 2.0, y: cy - rad * 2.0, w: rad * 4.0, h: rad * 4.0, radius: rad * 2.0, cx, cy, cr: rad * 2.0, r0: 0.91, g0: 0.81, b0: 0.63, a0: alpha * (0.10 + 0.14 * focus_a), r1: 0.91, g1: 0.81, b1: 0.63, a1: 0.0)
+    // acoustic breathing rings while the mic is live
+    |> libs/math:sin(x: ph * 2.2) : b1
+    |> libs/math:sin(x: ph * 2.2 + 1.3) : b2
+    |> if (mic_a > 0.02)
+        | then |> libs/canvas:draw.panel(f, x: cx - rad - 10.0 - b1 * 3.0, y: cy - rad - 10.0 - b1 * 3.0, w: (rad + 10.0 + b1 * 3.0) * 2.0, h: (rad + 10.0 + b1 * 3.0) * 2.0, radius: rad + 10.0 + b1 * 3.0, r: 0.0, g: 0.0, b: 0.0, a: 0.0, bw: 1.0, br: 0.91, bg: 0.81, bb: 0.63, ba: alpha * mic_a * 0.30)
+            |> libs/canvas:draw.panel(f, x: cx - rad - 22.0 - b2 * 4.0, y: cy - rad - 22.0 - b2 * 4.0, w: (rad + 22.0 + b2 * 4.0) * 2.0, h: (rad + 22.0 + b2 * 4.0) * 2.0, radius: rad + 22.0 + b2 * 4.0, r: 0.0, g: 0.0, b: 0.0, a: 0.0, bw: 0.9, br: 0.91, bg: 0.81, bb: 0.63, ba: alpha * mic_a * 0.16)
+    // subtle halo ring
+    |> libs/canvas:draw.panel(f, x: cx - rad - 6.0, y: cy - rad - 6.0, w: (rad + 6.0) * 2.0, h: (rad + 6.0) * 2.0, radius: rad + 6.0, r: 0.0, g: 0.0, b: 0.0, a: 0.0, bw: 0.9, br: 0.91, bg: 0.81, bb: 0.63, ba: alpha * 0.22)
+    // obsidian bezel
+    |> libs/canvas:draw.roundrect(f, x: cx - rad, y: cy - rad, w: rad * 2.0, h: rad * 2.0, radius: rad, r: 0.078, g: 0.067, b: 0.043, a: alpha * 0.97)
+    // thick luminous champagne annulus
+    |> libs/canvas:draw.panel(f, x: cx - rad, y: cy - rad, w: rad * 2.0, h: rad * 2.0, radius: rad, r: 0.0, g: 0.0, b: 0.0, a: 0.0, bw: 2.6 + 1.2 * focus_a, br: 0.91 + 0.07 * focus_a, bg: 0.81 + 0.15 * focus_a, bb: 0.63 + 0.27 * focus_a, ba: alpha * (0.70 + 0.30 * focus_a))
+    // deep ink pupil
+    |> libs/canvas:draw.roundrect(f, x: cx - rad * 0.45, y: cy - rad * 0.45, w: rad * 0.90, h: rad * 0.90, radius: rad * 0.45, r: 0.031, g: 0.027, b: 0.020, a: alpha)
+    // warm core ember
+    |> libs/canvas:draw.gradient.radial(f, x: cx - rad * 0.42, y: cy - rad * 0.42, w: rad * 0.84, h: rad * 0.84, radius: rad * 0.42, cx, cy, cr: rad * 0.42, r0: 0.99, g0: 0.92, b0: 0.76, a0: alpha * (0.12 + 0.45 * focus_a), r1: 0.99, g1: 0.92, b1: 0.76, a1: 0.0)
+
+// mic-bars — twelve warm-champagne acoustic level bars, heights driven by
+// sin(phase + i) * mic_a. Drawn pill-ended, bottom-aligned at y.
+~pub tor mic-bars {
+    f: *libs/canvas:Frame<frame>,
+    x: f64, y: f64, mic_a: f64, ph: f64,
+}
+
+~mic-bars = libs/math:sin(x: ph * 7.0) : v0
+    |> libs/math:sin(x: ph * 7.0 + 0.9) : v1
+    |> libs/math:sin(x: ph * 7.0 + 1.8) : v2
+    |> libs/math:sin(x: ph * 7.0 + 2.7) : v3
+    |> libs/math:sin(x: ph * 7.0 + 3.6) : v4
+    |> libs/math:sin(x: ph * 7.0 + 4.5) : v5
+    |> libs/math:sin(x: ph * 7.0 + 5.4) : v6
+    |> libs/math:sin(x: ph * 7.0 + 6.3) : v7
+    |> libs/math:sin(x: ph * 7.0 + 7.2) : v8
+    |> libs/math:sin(x: ph * 7.0 + 8.1) : v9
+    |> libs/math:sin(x: ph * 7.0 + 9.0) : v10
+    |> libs/math:sin(x: ph * 7.0 + 9.9) : v11
+    |> libs/canvas:draw.roundrect(f, x, y: y - 3.0 - v0 * v0 * 22.0 * mic_a, w: 5.0, h: 3.0 + v0 * v0 * 22.0 * mic_a, radius: 2.5, r: 0.93, g: 0.83, b: 0.62, a: 0.30 + 0.65 * mic_a)
+    |> libs/canvas:draw.roundrect(f, x: x + 9.0, y: y - 3.0 - v1 * v1 * 22.0 * mic_a, w: 5.0, h: 3.0 + v1 * v1 * 22.0 * mic_a, radius: 2.5, r: 0.93, g: 0.83, b: 0.62, a: 0.30 + 0.65 * mic_a)
+    |> libs/canvas:draw.roundrect(f, x: x + 18.0, y: y - 3.0 - v2 * v2 * 22.0 * mic_a, w: 5.0, h: 3.0 + v2 * v2 * 22.0 * mic_a, radius: 2.5, r: 0.93, g: 0.83, b: 0.62, a: 0.30 + 0.65 * mic_a)
+    |> libs/canvas:draw.roundrect(f, x: x + 27.0, y: y - 3.0 - v3 * v3 * 22.0 * mic_a, w: 5.0, h: 3.0 + v3 * v3 * 22.0 * mic_a, radius: 2.5, r: 0.93, g: 0.83, b: 0.62, a: 0.30 + 0.65 * mic_a)
+    |> libs/canvas:draw.roundrect(f, x: x + 36.0, y: y - 3.0 - v4 * v4 * 22.0 * mic_a, w: 5.0, h: 3.0 + v4 * v4 * 22.0 * mic_a, radius: 2.5, r: 0.93, g: 0.83, b: 0.62, a: 0.30 + 0.65 * mic_a)
+    |> libs/canvas:draw.roundrect(f, x: x + 45.0, y: y - 3.0 - v5 * v5 * 22.0 * mic_a, w: 5.0, h: 3.0 + v5 * v5 * 22.0 * mic_a, radius: 2.5, r: 0.93, g: 0.83, b: 0.62, a: 0.30 + 0.65 * mic_a)
+    |> libs/canvas:draw.roundrect(f, x: x + 54.0, y: y - 3.0 - v6 * v6 * 22.0 * mic_a, w: 5.0, h: 3.0 + v6 * v6 * 22.0 * mic_a, radius: 2.5, r: 0.93, g: 0.83, b: 0.62, a: 0.30 + 0.65 * mic_a)
+    |> libs/canvas:draw.roundrect(f, x: x + 63.0, y: y - 3.0 - v7 * v7 * 22.0 * mic_a, w: 5.0, h: 3.0 + v7 * v7 * 22.0 * mic_a, radius: 2.5, r: 0.93, g: 0.83, b: 0.62, a: 0.30 + 0.65 * mic_a)
+    |> libs/canvas:draw.roundrect(f, x: x + 72.0, y: y - 3.0 - v8 * v8 * 22.0 * mic_a, w: 5.0, h: 3.0 + v8 * v8 * 22.0 * mic_a, radius: 2.5, r: 0.93, g: 0.83, b: 0.62, a: 0.30 + 0.65 * mic_a)
+    |> libs/canvas:draw.roundrect(f, x: x + 81.0, y: y - 3.0 - v9 * v9 * 22.0 * mic_a, w: 5.0, h: 3.0 + v9 * v9 * 22.0 * mic_a, radius: 2.5, r: 0.93, g: 0.83, b: 0.62, a: 0.30 + 0.65 * mic_a)
+    |> libs/canvas:draw.roundrect(f, x: x + 90.0, y: y - 3.0 - v10 * v10 * 22.0 * mic_a, w: 5.0, h: 3.0 + v10 * v10 * 22.0 * mic_a, radius: 2.5, r: 0.93, g: 0.83, b: 0.62, a: 0.30 + 0.65 * mic_a)
+    |> libs/canvas:draw.roundrect(f, x: x + 99.0, y: y - 3.0 - v11 * v11 * 22.0 * mic_a, w: 5.0, h: 3.0 + v11 * v11 * 22.0 * mic_a, radius: 2.5, r: 0.93, g: 0.83, b: 0.62, a: 0.30 + 0.65 * mic_a)
