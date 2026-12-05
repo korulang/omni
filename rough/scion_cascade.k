@@ -243,7 +243,36 @@ libs/canvas:window.open(width: 1160, height: 810, title: "omni — scions cascad
                     |> std/store:query(scions)
                         ! query s when s.id == world.focus
                             |> libs/canvas:draw.textface(f, x: 228.0, y: 21.0, size: 11.5, font: world.sf, r: 0.91, g: 0.81, b: 0.63, a: 0.95, text: s.name)
-            |> if (world.hud == 1 and anim.mic_a <= 0.05)
+            |> if (anim.mic_a <= 0.05 and world.last_btn > 0 and world.frame - world.last_btn_f < 100)
+                | then |> libs/canvas:draw.frost(f, x: 884.0, y: 14.0, w: 262.0, h: 32.0, radius: 16.0, rough: 10.0, edge: 10.0, grain: 0.16, milk: 0.14, r: 0.16, g: 0.14, b: 0.10, a: 0.85)
+                    |> libs/canvas:draw.panel(f, x: 884.0, y: 14.0, w: 262.0, h: 32.0, radius: 16.0, r: 0.0, g: 0.0, b: 0.0, a: 0.0, bw: 1.0, br: 0.96, bg: 0.80, bb: 0.44, ba: 0.55)
+                    |> libs/canvas:draw.roundrect(f, x: 900.0, y: 27.0, w: 7.0, h: 7.0, radius: 3.5, r: 0.55, g: 0.95, b: 0.45, a: 0.95)
+                    |> libs/canvas:draw.textface(f, x: 916.0, y: 23.0, size: 10.5, font: world.ob, r: 0.93, g: 0.83, b: 0.62, a: 0.98, text: "REMOTE")
+                    |> if (world.last_btn == 1)
+                        | then |> libs/canvas:draw.textface(f, x: 964.0, y: 23.0, size: 10.5, font: world.ob, r: 0.96, g: 0.88, b: 0.70, a: 0.95, text: "· DPAD UP")
+                    |> if (world.last_btn == 2)
+                        | then |> libs/canvas:draw.textface(f, x: 964.0, y: 23.0, size: 10.5, font: world.ob, r: 0.96, g: 0.88, b: 0.70, a: 0.95, text: "· DPAD DOWN")
+                    |> if (world.last_btn == 3)
+                        | then |> libs/canvas:draw.textface(f, x: 964.0, y: 23.0, size: 10.5, font: world.ob, r: 0.96, g: 0.88, b: 0.70, a: 0.95, text: "· DPAD LEFT")
+                    |> if (world.last_btn == 4)
+                        | then |> libs/canvas:draw.textface(f, x: 964.0, y: 23.0, size: 10.5, font: world.ob, r: 0.96, g: 0.88, b: 0.70, a: 0.95, text: "· DPAD RIGHT")
+                    |> if (world.last_btn == 5)
+                        | then |> libs/canvas:draw.textface(f, x: 964.0, y: 23.0, size: 10.5, font: world.ob, r: 0.96, g: 0.88, b: 0.70, a: 0.95, text: "· CENTER")
+                    |> if (world.last_btn == 6)
+                        | then |> libs/canvas:draw.textface(f, x: 964.0, y: 23.0, size: 10.5, font: world.ob, r: 0.96, g: 0.88, b: 0.70, a: 0.95, text: "· PLAY")
+                    |> if (world.last_btn == 7)
+                        | then |> libs/canvas:draw.textface(f, x: 964.0, y: 23.0, size: 10.5, font: world.ob, r: 0.96, g: 0.88, b: 0.70, a: 0.95, text: "· BACK")
+                    |> if (world.last_btn == 8)
+                        | then |> libs/canvas:draw.textface(f, x: 964.0, y: 23.0, size: 10.5, font: world.ob, r: 0.96, g: 0.88, b: 0.70, a: 0.95, text: "· MIC")
+                    |> if (world.last_btn == 9)
+                        | then |> libs/canvas:draw.textface(f, x: 964.0, y: 23.0, size: 10.5, font: world.ob, r: 0.96, g: 0.88, b: 0.70, a: 0.95, text: "· MUTE")
+                    |> if (world.last_btn == 10)
+                        | then |> libs/canvas:draw.textface(f, x: 964.0, y: 23.0, size: 10.5, font: world.ob, r: 0.96, g: 0.88, b: 0.70, a: 0.95, text: "· TV")
+                    |> if (world.last_btn == 11)
+                        | then |> libs/canvas:draw.textface(f, x: 964.0, y: 23.0, size: 10.5, font: world.ob, r: 0.96, g: 0.88, b: 0.70, a: 0.95, text: "· VOL +")
+                    |> if (world.last_btn == 12)
+                        | then |> libs/canvas:draw.textface(f, x: 964.0, y: 23.0, size: 10.5, font: world.ob, r: 0.96, g: 0.88, b: 0.70, a: 0.95, text: "· VOL -")
+            |> if (world.hud == 1 and anim.mic_a <= 0.05 and (world.last_btn == 0 or world.frame - world.last_btn_f >= 100))
                 | then |> libs/canvas:draw.frost(f, x: 904.0, y: 16.0, w: 230.0, h: 26.0, radius: 13.0, rough: 10.0, edge: 10.0, grain: 0.16, milk: 0.14, r: 0.14, g: 0.13, b: 0.12, a: 0.82)
                     |> libs/canvas:draw.panel(f, x: 904.0, y: 16.0, w: 230.0, h: 26.0, radius: 13.0, r: 0.0, g: 0.0, b: 0.0, a: 0.0, bw: 1.0, br: 0.68, bg: 0.59, bb: 0.44, ba: 0.18)
                     |> libs/canvas:draw.textface(f, x: 922.0, y: 23.0, size: 10.0, font: world.ob, r: 0.55, g: 0.51, b: 0.43, a: 0.85, text: "d-pad · center · mic · back")
@@ -275,28 +304,33 @@ libs/canvas:window.open(width: 1160, height: 810, title: "omni — scions cascad
             |> if (world.snap == 1 and world.frame == 232)
                 | then |> libs/host:quit()
         ! remote-button r when r.down == 1 and r.page == 12 and r.button == 66
+            |> std/io:print.ln("remote: page={{ r.page:d }} btn={{ r.button:d }} down={{ r.down:d }}")
             |> std/store:stored { world.last_btn: 1, world.last_btn_f: world.frame }
             |> std/store:stored { world.level: if (world.level > 0) world.level - 1 else 0 }
         ! remote-button r when r.down == 1 and r.page == 12 and r.button == 67
-            |> std/store:stored { world.last_btn: 1, world.last_btn_f: world.frame }
+            |> std/io:print.ln("remote: page={{ r.page:d }} btn={{ r.button:d }} down={{ r.down:d }}")
+            |> std/store:stored { world.last_btn: 2, world.last_btn_f: world.frame }
             |> if (world.level == 0)
                 | then |> std/store:stored { world.level: 1 }
         ! remote-button r when r.down == 1 and r.page == 12 and r.button == 68
-            |> std/store:stored { world.last_btn: 1, world.last_btn_f: world.frame }
+            |> std/io:print.ln("remote: page={{ r.page:d }} btn={{ r.button:d }} down={{ r.down:d }}")
+            |> std/store:stored { world.last_btn: 3, world.last_btn_f: world.frame }
             |> if (world.level == 0)
                 | then |> std/store:stored { world.level: 1 }
                 | else |> if (world.level == 1)
                     | then |> std/store:stored { world.focus: if (world.focus == 0) 11 else world.focus - 1 }
                     | else |> std/store:stored { world.wfocus: if (world.wfocus == 0) world.wn - 1 else world.wfocus - 1 }
         ! remote-button r when r.down == 1 and r.page == 12 and r.button == 69
-            |> std/store:stored { world.last_btn: 1, world.last_btn_f: world.frame }
+            |> std/io:print.ln("remote: page={{ r.page:d }} btn={{ r.button:d }} down={{ r.down:d }}")
+            |> std/store:stored { world.last_btn: 4, world.last_btn_f: world.frame }
             |> if (world.level == 0)
                 | then |> std/store:stored { world.level: 1 }
                 | else |> if (world.level == 1)
                     | then |> std/store:stored { world.focus: if (world.focus == 11) 0 else world.focus + 1 }
                     | else |> std/store:stored { world.wfocus: if (world.wfocus == world.wn - 1) 0 else world.wfocus + 1 }
         ! remote-button r when r.down == 1 and r.page == 12 and r.button == 128
-            |> std/store:stored { world.last_btn: 2, world.last_btn_f: world.frame }
+            |> std/io:print.ln("remote: page={{ r.page:d }} btn={{ r.button:d }} down={{ r.down:d }}")
+            |> std/store:stored { world.last_btn: 5, world.last_btn_f: world.frame }
             |> if (world.level == 0)
                 | then |> std/store:stored { anim.du: 0.0 } |> std/store:stored { world.dwho: -1 }
                 | else |> if (world.level == 1)
@@ -304,50 +338,63 @@ libs/canvas:window.open(width: 1160, height: 810, title: "omni — scions cascad
                         |> std/store:stored { world.dwho: world.focus }
                     | else |> std/store:stored { anim.du: 0.0 } |> std/store:stored { world.dwho: 100 + world.wfocus }
         ! remote-button r when r.down == 1 and r.page == 12 and r.button == 205
+            |> std/io:print.ln("remote: page={{ r.page:d }} btn={{ r.button:d }} down={{ r.down:d }}")
+            |> std/store:stored { world.last_btn: 6, world.last_btn_f: world.frame }
             |> if (world.level == 1)
                 | then |> std/store:stored { world.level: 2, world.wfocus: 0 }
                 | else |> if (world.level == 2)
                     | then |> std/store:stored { world.level: 1 }
                     | else |> std/store:stored { world.pause: if (world.pause == 0) 1 else 0 }
         ! remote-button r when r.down == 1 and r.page == 1 and r.button == 134
-            |> std/store:stored { world.last_btn: 4, world.last_btn_f: world.frame }
+            |> std/io:print.ln("remote: page={{ r.page:d }} btn={{ r.button:d }} down={{ r.down:d }}")
+            |> std/store:stored { world.last_btn: 7, world.last_btn_f: world.frame }
             |> std/store:stored { world.level: if (world.level > 0) world.level - 1 else 0 }
         ! remote-button r when r.down == 1 and r.page == 12 and r.button == 4
-            |> std/store:stored { world.mic: 1, world.last_btn: 3, world.last_btn_f: world.frame }
+            |> std/io:print.ln("remote: page={{ r.page:d }} btn={{ r.button:d }} down={{ r.down:d }}")
+            |> std/store:stored { world.mic: 1, world.last_btn: 8, world.last_btn_f: world.frame }
         ! remote-button r when r.down == 0 and r.page == 12 and r.button == 4
-            |> std/store:stored { world.mic: 0 } |> std/store:stored { anim.du: 0.0 }
+            |> std/io:print.ln("remote: page={{ r.page:d }} btn={{ r.button:d }} down={{ r.down:d }}")
+            |> std/store:stored { world.mic: 0, world.last_btn: 8, world.last_btn_f: world.frame } |> std/store:stored { anim.du: 0.0 }
             |> std/store:stored { world.dwho: if (world.level == 0) -1 else if (world.level == 1) world.focus else 100 + world.wfocus }
         ! remote-button r when r.down == 1 and r.page == 12 and r.button == 226
-            |> std/store:stored { world.last_btn: 5, world.last_btn_f: world.frame }
+            |> std/io:print.ln("remote: page={{ r.page:d }} btn={{ r.button:d }} down={{ r.down:d }}")
+            |> std/store:stored { world.last_btn: 9, world.last_btn_f: world.frame }
             |> std/store:stored { world.level: 1, world.focus: if (world.focus == 11) 5 else 11 }
         ! remote-button r when r.down == 1 and r.page == 12 and r.button == 96
-            |> std/store:stored { world.last_btn: 6, world.last_btn_f: world.frame }
+            |> std/io:print.ln("remote: page={{ r.page:d }} btn={{ r.button:d }} down={{ r.down:d }}")
+            |> std/store:stored { world.last_btn: 10, world.last_btn_f: world.frame }
             |> std/store:stored { world.hud: if (world.hud == 0) 1 else 0 }
+        ! remote-button r when r.down == 1 and r.page == 12 and r.button == 233
+            |> std/io:print.ln("remote: page={{ r.page:d }} btn={{ r.button:d }} down={{ r.down:d }}")
+            |> std/store:stored { world.last_btn: 11, world.last_btn_f: world.frame }
+            |> std/store:stored { world.level: 1, world.focus: 11 }
+        ! remote-button r when r.down == 1 and r.page == 12 and r.button == 234
+            |> std/io:print.ln("remote: page={{ r.page:d }} btn={{ r.button:d }} down={{ r.down:d }}")
+            |> std/store:stored { world.last_btn: 12, world.last_btn_f: world.frame }
+            |> std/store:stored { world.level: 1, world.focus: 5 }
         ! remote-button r when r.down == 1 and r.page == 12 and r.button == 48
+            |> std/io:print.ln("remote: page={{ r.page:d }} btn={{ r.button:d }} down={{ r.down:d }}")
             |> libs/host:quit()
+        ! remote-button r
+            |> std/io:print.ln("remote: page={{ r.page:d }} btn={{ r.button:d }} down={{ r.down:d }}")
         ! key-down k when k.code == 126
-            |> std/store:stored { world.last_btn: 1, world.last_btn_f: world.frame }
             |> std/store:stored { world.level: if (world.level > 0) world.level - 1 else 0 }
         ! key-down k when k.code == 125
-            |> std/store:stored { world.last_btn: 1, world.last_btn_f: world.frame }
             |> if (world.level == 0)
                 | then |> std/store:stored { world.level: 1 }
         ! key-down k when k.code == 123
-            |> std/store:stored { world.last_btn: 1, world.last_btn_f: world.frame }
             |> if (world.level == 0)
                 | then |> std/store:stored { world.level: 1 }
                 | else |> if (world.level == 1)
                     | then |> std/store:stored { world.focus: if (world.focus == 0) 11 else world.focus - 1 }
                     | else |> std/store:stored { world.wfocus: if (world.wfocus == 0) world.wn - 1 else world.wfocus - 1 }
         ! key-down k when k.code == 124
-            |> std/store:stored { world.last_btn: 1, world.last_btn_f: world.frame }
             |> if (world.level == 0)
                 | then |> std/store:stored { world.level: 1 }
                 | else |> if (world.level == 1)
                     | then |> std/store:stored { world.focus: if (world.focus == 11) 0 else world.focus + 1 }
                     | else |> std/store:stored { world.wfocus: if (world.wfocus == world.wn - 1) 0 else world.wfocus + 1 }
         ! key-down k when k.code == 36
-            |> std/store:stored { world.last_btn: 2, world.last_btn_f: world.frame }
             |> if (world.level == 0)
                 | then |> std/store:stored { anim.du: 0.0 } |> std/store:stored { world.dwho: -1 }
                 | else |> if (world.level == 1)
@@ -355,7 +402,6 @@ libs/canvas:window.open(width: 1160, height: 810, title: "omni — scions cascad
                         |> std/store:stored { world.dwho: world.focus }
                     | else |> std/store:stored { anim.du: 0.0 } |> std/store:stored { world.dwho: 100 + world.wfocus }
         ! key-down k when k.code == 49
-            |> std/store:stored { world.last_btn: 2, world.last_btn_f: world.frame }
             |> if (world.level == 0)
                 | then |> std/store:stored { anim.du: 0.0 } |> std/store:stored { world.dwho: -1 }
                 | else |> if (world.level == 1)
@@ -369,22 +415,17 @@ libs/canvas:window.open(width: 1160, height: 810, title: "omni — scions cascad
                     | then |> std/store:stored { world.level: 1 }
                     | else |> std/store:stored { world.pause: if (world.pause == 0) 1 else 0 }
         ! key-down k when k.code == 51
-            |> std/store:stored { world.last_btn: 4, world.last_btn_f: world.frame }
             |> std/store:stored { world.level: if (world.level > 0) world.level - 1 else 0 }
         ! key-down k when k.code == 11
-            |> std/store:stored { world.last_btn: 4, world.last_btn_f: world.frame }
             |> std/store:stored { world.level: if (world.level > 0) world.level - 1 else 0 }
         ! key-down k when k.code == 46
-            |> std/store:stored { world.last_btn: 3, world.last_btn_f: world.frame }
             |> if (world.mic == 0)
                 | then |> std/store:stored { world.mic: 1 }
                 | else |> std/store:stored { world.mic: 0 } |> std/store:stored { anim.du: 0.0 }
                     |> std/store:stored { world.dwho: if (world.level == 0) -1 else if (world.level == 1) world.focus else 100 + world.wfocus }
         ! key-down k when k.code == 45
-            |> std/store:stored { world.last_btn: 5, world.last_btn_f: world.frame }
             |> std/store:stored { world.level: 1, world.focus: if (world.focus == 11) 5 else 11 }
         ! key-down k when k.code == 48
-            |> std/store:stored { world.last_btn: 6, world.last_btn_f: world.frame }
             |> std/store:stored { world.hud: if (world.hud == 0) 1 else 0 }
         ! key-down k when k.code == 53
             |> libs/host:quit()
