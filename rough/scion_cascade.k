@@ -276,6 +276,8 @@ libs/canvas:window.open(width: if (world.snap == 2) 1920 else 1160, height: if (
                         | then |> libs/canvas:draw.textface(f, x: anim.vw - 204.0, y: 23.0, size: 10.5, font: world.ob, r: 0.96, g: 0.88, b: 0.70, a: 0.95, text: "· VOL +")
                     |> if (world.last_btn == 12)
                         | then |> libs/canvas:draw.textface(f, x: anim.vw - 204.0, y: 23.0, size: 10.5, font: world.ob, r: 0.96, g: 0.88, b: 0.70, a: 0.95, text: "· VOL -")
+                    |> if (world.last_btn == 13)
+                        | then |> libs/canvas:draw.textface(f, x: anim.vw - 204.0, y: 23.0, size: 10.5, font: world.ob, r: 0.96, g: 0.88, b: 0.70, a: 0.95, text: "· POWER")
             |> if (world.hud == 1 and anim.mic_a <= 0.05 and (world.last_btn == 0 or world.frame - world.last_btn_f >= 100))
                 | then |> libs/canvas:draw.frost(f, x: anim.vw - 252.0, y: 16.0, w: 230.0, h: 26.0, radius: 13.0, rough: 10.0, edge: 10.0, grain: 0.16, milk: 0.14, r: 0.14, g: 0.13, b: 0.12, a: 0.82)
                     |> libs/canvas:draw.panel(f, x: anim.vw - 252.0, y: 16.0, w: 230.0, h: 26.0, radius: 13.0, r: 0.0, g: 0.0, b: 0.0, a: 0.0, bw: 1.0, br: 0.68, bg: 0.59, bb: 0.44, ba: 0.18)
@@ -386,7 +388,7 @@ libs/canvas:window.open(width: if (world.snap == 2) 1920 else 1160, height: if (
             |> std/store:stored { world.level: 1, world.focus: 5 }
         ! remote-button r when r.down == 1 and r.page == 12 and r.button == 48
             |> std/io:print.ln("remote: page={{ r.page:d }} btn={{ r.button:d }} down={{ r.down:d }}")
-            |> libs/host:quit()
+            |> std/store:stored { world.last_btn: 13, world.last_btn_f: world.frame, world.pause: if (world.pause == 0) 1 else 0 }
         ! remote-button r
             |> std/io:print.ln("remote: page={{ r.page:d }} btn={{ r.button:d }} down={{ r.down:d }}")
         ! key-down k when k.code == 126
