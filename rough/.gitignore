@@ -1,0 +1,10 @@
+.zig-cache/
+zig-out/
+a.out
+*.raw
+*.bmp
+program.ast.json
+*_emitted.zig
+build*.zig
+backend.zig
+compiler_env.json
