@@ -87,3 +87,44 @@ order), KOICE remote dictation re-verified or its failure precisely
 re-attributed, and a membrane fragment in oshun capturing whichever
 layer was actually broken — custody, HID mechanics, or TCC — so the
 next session doesn't re-diagnose from zero.
+
+
+## Resolution — 2026-12-11, same day
+
+The commission closed ahead of schedule and differently than scoped:
+
+**What was actually wrong**: never proven to be a single layer. The
+decisive measurement was the volume oracle — with every tap and probe
+killed, macOS ITSELF did not hear the remote's volume keys. The input
+path was wedged below all userland software: Bluetooth link up, device
+charged and paired, zero input reports reaching anything including the
+OS. `mediaremoteagent` kill: no change. `sudo killall mediaremoted`
+(Lars): no immediate change. At some point in that sequence the wedge
+cleared — KOICE (already running, properly signed, grants intact)
+received the remote first and seized it, and everything worked. The
+exact unwedging action is not attributable with certainty; the wedge
+itself is certain, and its signature (OS-deaf volume keys with a
+healthy paired device) is the diagnostic to reach for first next time.
+
+**What seizure custody looks like, now verified from both sides**:
+inside the seizure-holder everything works; outside it everything is
+deaf INCLUDING macOS volume control. Dead volume keys + working
+remote in one app = seizure working as designed, not a bug. The
+quit-and-volume-returns test confirms ownership transfer. This is the
+lived proof that a resident Omni must implement seize-on-summon /
+release-on-dismiss — input custody is exclusive-by-hardware and the
+OS does not arbitrate.
+
+**What shipped because input came back**: `key.tap` in oshun
+(host/index.macos.kz) — synthesized key injection through the same AX
+gate as paste — wired in KOICE so center-select on the remote sends
+Return. Verified live: hold mic, dictate, release-to-paste,
+center-select executes the terminal command. The full couch-driven
+loop, committed as oshun da0b055 + koice 53ce191.
+
+**Open remainder**: the mux overlay probe (signed MuxProbe.app, built
+and verified in ~/Applications) still awaits its oracle run — now
+unblocked since input flows, but seizure is held by KOICE, so the
+custody question is the first thing the run will measure. GoatRemote
+(third-party, /Applications) exists on this machine and its behavior
+as a seizure participant is unmapped.
