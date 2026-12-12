@@ -1,8 +1,8 @@
 // mux_overlay — the S11 resident-overlay probe, visual pass: the
 // secondary surface as frosted glass over the user's actual desktop.
 // Hidden until TV summons it; draw.desktop + capture + frost make the mux a
-// lens over the REAL desktop (desktop.watch on summon, unwatch on hide),
-// never a black first-class window. Orbs drift
+// lens over the REAL desktop — the host owns capture lifecycle (first draw
+// starts the stream, hide/close stop it) — never a black first-class window. Orbs drift
 // behind the cards — ambient life, not a screen takeover.
 //
 //   koruc mux_overlay.k -o /tmp/mux_overlay && /tmp/mux_overlay
@@ -48,11 +48,9 @@ libs/canvas:remote.watch
     ! remote-button r when r.down == 1 and r.page == 12 and r.button == 96
         |> if (world.visible == 0.0)
             | then |> libs/canvas:window.show(win: mux)
-                |> libs/canvas:desktop.watch
                 |> std/store:stored { world.visible: 1.0, world.depth: 0.0 }
                 |> std/io:print.ln("oracle: tv-visible")
             | else |> libs/canvas:window.hide(win: mux)
-                |> libs/canvas:desktop.unwatch
                 |> std/store:stored { world.visible: 0.0, world.depth: 0.0 }
                 |> std/io:print.ln("oracle: hidden")
     ! remote-button r when r.down == 1 and r.page == 12 and r.button == 69
@@ -73,7 +71,6 @@ libs/canvas:remote.watch
                 | then |> std/store:stored { world.depth: 0.0 }
                     |> std/io:print.ln("oracle: ascend")
                 | else |> libs/canvas:window.hide(win: mux)
-                    |> libs/canvas:desktop.unwatch
                     |> std/store:stored { world.visible: 0.0 }
                     |> std/io:print.ln("oracle: hidden")
     ! remote-button r
