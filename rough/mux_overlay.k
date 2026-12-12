@@ -23,6 +23,7 @@ libs/canvas:remote.watch
     |> libs/canvas:frames(win: mux, persistent: 1)
     ! frame f
         |> std/store:stored { world.frame: world.frame + 1.0, world.ph: world.ph + 0.011 }
+        |> libs/canvas:draw.desktop(f, x: 0.0, y: 0.0, w: 480.0, h: 280.0)
         |> libs/canvas:draw.capture(f)
         |> libs/math:sin(x: world.ph * 0.9) : dp1
         |> libs/math:sin(x: world.ph * 0.7 + 2.1) : dp2
@@ -46,9 +47,11 @@ libs/canvas:remote.watch
     ! remote-button r when r.down == 1 and r.page == 12 and r.button == 96
         |> if (world.visible == 0.0)
             | then |> libs/canvas:window.show(win: mux)
+                |> libs/canvas:desktop.watch
                 |> std/store:stored { world.visible: 1.0, world.depth: 0.0 }
                 |> std/io:print.ln("oracle: tv-visible")
             | else |> libs/canvas:window.hide(win: mux)
+                |> libs/canvas:desktop.unwatch
                 |> std/store:stored { world.visible: 0.0, world.depth: 0.0 }
                 |> std/io:print.ln("oracle: hidden")
     ! remote-button r when r.down == 1 and r.page == 12 and r.button == 69
@@ -69,8 +72,11 @@ libs/canvas:remote.watch
                 | then |> std/store:stored { world.depth: 0.0 }
                     |> std/io:print.ln("oracle: ascend")
                 | else |> libs/canvas:window.hide(win: mux)
+                    |> libs/canvas:desktop.unwatch
                     |> std/store:stored { world.visible: 0.0 }
                     |> std/io:print.ln("oracle: hidden")
+    ! remote-button r
+        |> std/io:print.ln("remote: page={{ r.page:d }} button={{ r.button:d }} down={{ r.down:d }}")
     ! close |> libs/host:quit()
     | done w2 |> libs/canvas:window.close(win: w2) |> std/io:print.ln("mux-overlay: done")
 | err e |> std/io:print.ln("mux-overlay init failed: {{ e:s }}")
