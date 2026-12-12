@@ -1,7 +1,8 @@
 // mux_overlay — the S11 resident-overlay probe, visual pass: the
 // secondary surface as frosted glass over the user's actual desktop.
-// Hidden until TV summons it; capture+frost makes the mux a lens over
-// whatever is foreground, never a black first-class window. Orbs drift
+// Hidden until TV summons it; draw.desktop + capture + frost make the mux a
+// lens over the REAL desktop (desktop.watch on summon, unwatch on hide),
+// never a black first-class window. Orbs drift
 // behind the cards — ambient life, not a screen takeover.
 //
 //   koruc mux_overlay.k -o /tmp/mux_overlay && /tmp/mux_overlay

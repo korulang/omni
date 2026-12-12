@@ -151,6 +151,14 @@ Each spike names what it could falsify. They run cheapest-first.
 
 ## Tending log
 
+- 2026-12-12 · **the lens is real** — Grok-thread spike graduated:
+  `desktop.watch`/`draw.desktop` landed in oshun (SCK → IOSurface →
+  Metal texture), mux_overlay wired to the summon lifecycle (show starts
+  capture, hide stops it). The mux now frosts the REAL desktop rather
+  than alpha-compositing it. Cost: ~8% of one core while summoned
+  (debug), zero at rest. Belief planted: the desktop is a material, not
+  a place — presence and attention-direction are one primitive.
+
 - 2026-10-17 · **planted** — bridge-to-OMNI vision thread: wgpu inspiration
   review → natively-3D UI → resource-bridge surfaces → drift/touch
   mechanics → agentic reframe (app = operator+toolset bundle; agents
