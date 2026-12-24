@@ -1,0 +1,36 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Omni · Listening room</title>
+<style>
+body {margin:0;background:#eff0e7;color:#1a3530;font:24px Helvetica,Arial}
+main {width:720px;margin:100px auto}
+header {border-bottom:2px solid;padding-bottom:22px;display:flex;justify-content:space-between}
+h1 {font:normal 76px Georgia;margin:60px 0 36px}
+nav {display:flex;gap:32px}
+button {cursor:pointer;font:26px Helvetica,Arial;color:inherit;background:white;border:1px solid;border-radius:12px;padding:24px 36px}
+button:hover {outline:3px solid #709a81}
+output {display:block;margin-top:54px;padding:30px;background:#c9e6be;border-radius:12px;font-size:32px}
+</style>
+<main>
+<header>Omni <span>Listening room</span></header>
+<h1>Library</h1>
+<nav><button>Radio</button><button>Albums</button><button>Settings</button></nav>
+<output>Ready</output>
+</main>
+<script>
+const menu = document.querySelector('nav')
+menu.onclick = event => {
+  if (event.target.tagName !== 'BUTTON') return
+  const name = event.target.textContent
+  if (name === 'Settings' || name === 'Back') {
+    const settings = name === 'Settings'
+    document.querySelector('h1').textContent = settings ? 'Controls' : 'Library'
+    const labels = settings ? ['Mute','Unmute','Back'] : ['Radio','Albums','Settings']
+    Array.from(menu.children).forEach((button,i) => button.textContent = labels[i])
+  }
+  document.querySelector('output').textContent = ({
+    Settings:'Audio options', Mute:'Sound off', Unmute:'Sound on',
+    Back:'Ready', Radio:'Live radio', Albums:'Recent albums'
+  })[name]
+}
+</script>

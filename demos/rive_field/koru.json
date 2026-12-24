@@ -1,0 +1,14 @@
+{
+  "name": "omni-rive-field",
+  "version": "0.1.0",
+  "description": "An OMNI field where four authored .riv artboards are views of one store",
+  "koru": { "entry": "field.k" },
+  "paths": {
+    "std": "../../../koru/koru_std",
+    "libs": "../../../oshun",
+    "koru": "../../../koru-libs",
+    "oshun": "../../../oshun",
+    "kr": "../../../koru-rive",
+    "app": "."
+  }
+}

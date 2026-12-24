@@ -1,0 +1,22 @@
+PASS  agent writes lights = 1                 lights diff=   9.784
+PASS    independent: lock   ~unchanged  diff=   0.000
+PASS    independent: rocket ~unchanged  diff=   0.000
+PASS  agent writes open = 1                   lock   diff=   2.886
+PASS    independent: lights ~unchanged  diff=   0.000
+PASS    independent: rocket ~unchanged  diff=   0.000
+PASS  remote hovers launch                    rocket diff=   6.844
+PASS    independent: lights ~unchanged  diff=   0.000
+PASS    independent: lock   ~unchanged  diff=   0.000
+PASS  agent writes lights = 0                 lights diff=   9.784
+PASS    independent: lock   ~unchanged  diff=   0.000
+PASS    independent: rocket ~unchanged  diff=   0.003
+PASS  agent writes open = 0                   lock   diff=   3.006
+PASS    independent: lights ~unchanged  diff=   0.000
+PASS    independent: rocket ~unchanged  diff=   0.000
+PASS  remote presses launch                   rocket diff=  21.668
+PASS    independent: lights ~unchanged  diff=   0.000
+PASS    independent: lock   ~unchanged  diff=   0.000
+PASS  view-model bars follow the store        bars   diff=   1.147
+PASS  resident state machine runs with zero inputs   whole-frame diff=1.042
+
+7 checks, verdict: PASS
